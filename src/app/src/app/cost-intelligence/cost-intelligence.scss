@@ -1,0 +1,295 @@
+/* cost-intelligence.component.scss */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap');
+
+// ── Tokens ───────────────────────────────────────────────────────────────────
+$bg:      #04080f;
+$surface: #080e1a;
+$card:    #0a1220;
+$border:  #0f1e30;
+$b2:      #162438;
+$amber:   #f59e0b;
+$cyan:    #22d3ee;
+$green:   #22c55e;
+$red:     #ef4444;
+$blue:    #60a5fa;
+$textDim: #4d7a9e;
+$text:    #7aa8cc;
+$bright:  #c8dff0;
+$muted:   #2d4a6a;
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:host { display: block; }
+
+// ── Root ─────────────────────────────────────────────────────────────────────
+.ci-root {
+  background: $bg;
+  min-height: 100vh;
+  color: $bright;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+// ── Loader ───────────────────────────────────────────────────────────────────
+.ci-loader {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.wave-bars {
+  display: flex;
+  gap: 5px;
+  span {
+    display: block;
+    width: 4px; height: 24px;
+    border-radius: 2px;
+    background: $cyan;
+    animation: wave 1s ease infinite;
+  }
+}
+.loader-text { font-size: 11px; color: $textDim; letter-spacing: .15em; }
+.loader-url  { font-size: 10px; color: $muted; background: $card; padding: 4px 12px; border-radius: 4px; }
+
+// ── Error ────────────────────────────────────────────────────────────────────
+.ci-error {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.error-card {
+  max-width: 500px;
+  background: $card;
+  border: 1px solid rgba($red, .4);
+  border-left: 3px solid $red;
+  border-radius: 10px;
+  padding: 24px;
+
+  .error-title { color: $red; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  p            { color: $text; font-size: 12px; margin-bottom: 12px; }
+  ol           { color: $textDim; font-size: 11px; padding-left: 18px; line-height: 2; }
+  code         { color: $cyan; background: rgba($cyan,.08); padding: 1px 5px; border-radius: 3px; }
+}
+
+// ── Header ───────────────────────────────────────────────────────────────────
+.ci-header {
+  position: sticky; top: 0; z-index: 50;
+  background: linear-gradient(180deg, #06101c 0%, $bg 100%);
+  border-bottom: 1px solid $b2;
+  padding: 14px 28px 0;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.status-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+  .pulse-dot    { width: 8px; height: 8px; border-radius: 50%; background: $green; box-shadow: 0 0 8px $green; animation: pulse 2s ease infinite; }
+  .live-label   { font-size: 10px; color: $green; letter-spacing: .12em; }
+  .divider      { font-size: 10px; color: $muted; }
+  .account-label{ font-size: 10px; color: $textDim; letter-spacing: .06em; }
+}
+.header-title {
+  font-size: 20px; font-weight: 800; letter-spacing: -.3px;
+  background: linear-gradient(90deg, $amber, $cyan);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header-savings-pill {
+  background: linear-gradient(135deg, #04120a, #071a0e);
+  border: 1px solid rgba($green,.4);
+  border-radius: 10px; padding: 10px 18px; text-align: right;
+  .pill-label { font-size: 9px;  color: $green; letter-spacing: .1em; margin-bottom: 3px; }
+  .pill-value { font-size: 22px; font-weight: 800; color: $green; line-height: 1; }
+  .pill-sub   { font-size: 9px;  color: $textDim; margin-top: 2px; }
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+.ci-tabs {
+  background: linear-gradient(180deg, #06101c 0%, $bg 100%);
+  border-bottom: 1px solid $b2;
+  padding: 10px 28px 0;
+  display: flex;
+
+  button {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    cursor: pointer; padding: 10px 18px;
+    color: $textDim; font-size: 10px; font-family: inherit;
+    letter-spacing: .1em; text-transform: uppercase; transition: color .15s;
+    &.active { border-bottom-color: $amber; color: $amber; }
+    &:hover:not(.active) { color: $text; }
+  }
+}
+
+// ── Body ─────────────────────────────────────────────────────────────────────
+.ci-body { padding: 24px 28px 48px; max-width: 1440px; margin: 0 auto; }
+.tab-content { animation: fadeUp .35s ease both; }
+
+// ── KPI grid ─────────────────────────────────────────────────────────────────
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;
+}
+.kpi-card {
+  background: $card; border: 1px solid $b2; border-top: 2px solid var(--accent);
+  border-radius: 10px; padding: 18px 20px; position: relative; overflow: hidden;
+  animation: fadeUp .35s ease both;
+  &::before {
+    content: ''; position: absolute; top: 0; right: 0; width: 80px; height: 80px;
+    background: radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 15%, transparent), transparent 70%);
+  }
+  .kpi-label { font-size: 10px; color: $textDim; letter-spacing: .1em; margin-bottom: 8px; }
+  .kpi-value { font-size: 28px; font-weight: 800; line-height: 1; }
+  .kpi-sub   { font-size: 10px; color: $textDim; margin-top: 6px; }
+}
+
+// ── Chart card ────────────────────────────────────────────────────────────────
+.chart-card {
+  background: $card; border: 1px solid $b2; border-radius: 10px; padding: 20px; margin-bottom: 20px;
+}
+.chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.chart-label  { font-size: 10px; color: $text; letter-spacing: .1em; text-transform: uppercase; }
+.chart-sub    { font-size: 11px; color: $textDim; margin-top: 4px; }
+.chart-wrap   { position: relative;
+  &.h180 { height: 180px; }
+  &.h220 { height: 220px; }
+  &.h300 { height: 300px; }
+  &.h340 { height: 340px; }
+}
+
+// ── Legend ────────────────────────────────────────────────────────────────────
+.legend { display: flex; gap: 14px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 9px; color: $textDim; }
+.leg {
+  width: 18px; height: 2px; border-radius: 1px;
+  &.amber { background: $amber; }
+  &.cyan  { background: $cyan;  }
+  &.green { background: $green; }
+  &.red   { background: $red;   }
+  &.dash  { background: none; border-top: 2px dashed currentColor; }
+}
+
+// ── Two-col ───────────────────────────────────────────────────────────────────
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+// ── Forecast cards ────────────────────────────────────────────────────────────
+.fc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.fc-card {
+  background: $card; border: 1px solid $b2; border-top: 2px solid;
+  border-radius: 10px; padding: 22px;
+  .fc-label { font-size: 10px; letter-spacing: .08em; margin-bottom: 8px; }
+  .fc-value { font-size: 34px; font-weight: 800; line-height: 1; }
+}
+.fc-bounds {
+  display: flex; gap: 20px; margin-top: 14px;
+  .bound-label { font-size: 9px; color: $textDim; margin-bottom: 3px; }
+  .bound-val   { font-size: 14px; font-weight: 700; }
+}
+.ci-track {
+  margin-top: 12px; position: relative; height: 6px;
+  background: $border; border-radius: 3px;
+  .ci-fill   { position: absolute; inset: 0; background: linear-gradient(90deg,$green,$red); border-radius: 3px; opacity:.4; }
+  .ci-needle { position: absolute; width: 3px; height: 6px; border-radius: 1px; top:0; transform: translateX(-50%); }
+}
+.ci-pct { font-size: 9px; color: $muted; margin-top: 3px; }
+
+// ── Table ────────────────────────────────────────────────────────────────────
+.table-scroll { overflow-x: auto; }
+.data-table {
+  width: 100%; border-collapse: collapse; font-size: 10px;
+  th { padding: 8px 12px; text-align: left; color: $textDim; border-bottom: 1px solid $border; font-weight: 600; letter-spacing: .06em; white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid $border; }
+  tr:hover td { background: #0d1825; }
+  .col-bright { color: $bright; }
+  .col-amber  { color: $amber; }
+  .col-dim    { color: $textDim; }
+  .fw600 { font-weight: 600; }
+  .fw700 { font-weight: 700; }
+  .badge  { display: inline-block; border: 1px solid; border-radius: 4px; padding: 2px 7px; font-size: 9px; }
+  .q-badge{ color: $text; background: $border; border-radius: 4px; padding: 1px 6px; }
+}
+
+// ── Savings hero ─────────────────────────────────────────────────────────────
+.savings-hero {
+  background: linear-gradient(135deg, #04120a, #071a0e);
+  border: 1px solid rgba($green,.3); border-radius: 12px;
+  padding: 24px 28px; margin-bottom: 20px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+  .hero-value { font-size: 48px; font-weight: 800; color: $green; line-height: 1; }
+  .hero-unit  { font-size: 18px; color: $textDim; }
+  .hero-sub   { font-size: 14px; color: $text; margin-top: 6px; }
+  .col-green  { color: $green; font-weight: 700; }
+}
+.hero-breakdown {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.bd-item {
+  border: 1px solid; border-radius: 6px; padding: 8px 12px;
+  .bd-label { font-size: 9px; color: $textDim; margin-bottom: 3px; }
+  .bd-val   { font-size: 14px; font-weight: 700; }
+}
+
+// ── Rec list ─────────────────────────────────────────────────────────────────
+.rec-list { display: flex; flex-direction: column; gap: 12px; }
+.rec-card {
+  background: $card; border: 1px solid $b2; border-left: 3px solid; border-radius: 8px;
+  padding: 14px 16px; cursor: pointer; transition: background .2s;
+  &:hover    { background: #0d1825; }
+  &.expanded { background: #0c1a2a; }
+}
+.rec-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.rec-info { flex: 1; min-width: 0; }
+.rec-header-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.prio-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em;
+  border: 1px solid; border-radius: 4px; padding: 2px 7px; flex-shrink: 0;
+}
+.rec-title { font-size: 12px; font-weight: 700; color: $bright; line-height: 1.3; }
+.rec-desc  { font-size: 11px; color: $textDim; line-height: 1.5; }
+.rec-progress { margin-top: 10px; }
+.rec-progress-track { height: 3px; background: $border; border-radius: 2px; }
+.rec-progress-fill  { height: 3px; border-radius: 2px; max-width: 100%; }
+.rec-progress-lbl   { font-size: 9px; color: $muted; margin-top: 3px; }
+.rec-saving {
+  text-align: right; flex-shrink: 0;
+  .rec-saving-val    { font-size: 20px; font-weight: 800; line-height: 1; }
+  .rec-saving-unit   { font-size: 9px;  color: $textDim; margin-top: 2px; }
+  .rec-saving-annual { font-size: 10px; color: $text;    margin-top: 4px; }
+}
+.items-badge { display: inline-block; margin-top: 6px; font-size: 9px; border: 1px solid; border-radius: 4px; padding: 2px 7px; }
+.col-dim { color: $textDim; }
+.rec-steps { margin-top: 14px; border-top: 1px solid $border; padding-top: 12px; }
+.steps-label { font-size: 9px; color: $textDim; letter-spacing: .1em; margin-bottom: 8px; }
+.step-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
+.step-num {
+  width: 18px; height: 18px; border-radius: 4px; border: 1px solid;
+  display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; flex-shrink: 0;
+}
+.step-cmd {
+  font-size: 10px; color: $text; background: $surface; border: 1px solid $border;
+  border-radius: 4px; padding: 3px 8px; flex: 1; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
+}
+.rec-toggle { font-size: 9px; color: $textDim; margin-top: 8px; text-align: right; }
+
+// ── Raw ───────────────────────────────────────────────────────────────────────
+.raw-pre {
+  font-size: 10px; color: $text; background: $surface; border: 1px solid $border;
+  border-radius: 8px; padding: 20px; overflow: auto; max-height: 600px; line-height: 1.6;
+}
+
+// ── Keyframes ────────────────────────────────────────────────────────────────
+@keyframes wave   { 0%,100%{transform:scaleY(1);opacity:.4} 50%{transform:scaleY(2.5);opacity:1} }
+@keyframes pulse  { 0%,100%{opacity:1} 50%{opacity:.3} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+// ── Scrollbar ────────────────────────────────────────────────────────────────
+::-webkit-scrollbar       { width:5px; height:5px; background:$bg; }
+::-webkit-scrollbar-thumb { background:$b2; border-radius:3px; }
+
+// ── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 1000px) {
+  .kpi-grid, .fc-grid   { grid-template-columns: repeat(2,1fr); }
+  .two-col              { grid-template-columns: 1fr; }
+  .savings-hero         { flex-direction: column; }
+  .ci-header            { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .hero-breakdown       { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .kpi-grid, .fc-grid   { grid-template-columns: 1fr; }
+  .ci-body              { padding: 16px; }
+}

@@ -1,0 +1,384 @@
+<!-- cost-intelligence.component.html -->
+<div class="ci-root">
+
+  <!-- ── Erreur ─────────────────────────────────────────────────────────────── -->
+  @if (error && !loading) {
+    <div class="ci-error">
+      <div class="error-card">
+        <div class="error-title">⚠ CONNEXION ÉCHOUÉE</div>
+        <p>{{ error }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- ── Tableau de bord principal ──────────────────────────────────────────── -->
+  @if (data !== null) {
+
+    <!-- En-tête -->
+    <header class="ci-header">
+      <div class="header-left">
+        <div class="status-row">
+          <span class="pulse-dot"></span>
+          <span class="live-label">EN DIRECT</span>
+        </div>
+        <h1 class="header-title">Optimisation des Coûts AWS</h1>
+      </div>
+      <div class="header-savings-pill">
+        <div class="pill-label">POTENTIEL D'ÉCONOMIES MENSUEL</div>
+        <div class="pill-value">${{ animSavings | number:'1.0-0' }}</div>
+        <div class="pill-sub">${{ (annualSavings / 1000) | number:'1.0-0' }}k / an</div>
+      </div>
+    </header>
+
+    <!-- Barre d'onglets -->
+    <nav class="ci-tabs">
+      @for (t of tabs; track t.id) {
+        <button
+          [class.active]="activeTab === t.id"
+          (click)="activeTab = $any(t.id)">
+          {{ t.label }}
+        </button>
+      }
+    </nav>
+
+    <div class="ci-body">
+
+      <!-- ══ VUE D'ENSEMBLE ════════════════════════════════════════════════════ -->
+      @if (activeTab === 'overview') {
+        <section class="tab-content">
+
+          <!-- Ligne KPI -->
+          <div class="kpi-grid">
+
+            <div class="kpi-card" style="--accent:#f59e0b">
+              <div class="kpi-label">DERNIER RÉEL</div>
+              <div class="kpi-value" style="color:#f59e0b">${{ animLastCost | number:'1.0-0' }}</div>
+              <div class="kpi-sub">{{ data.kpis.last_actual.label }}</div>
+            </div>
+
+            <div class="kpi-card" style="--accent:#22d3ee">
+              <div class="kpi-label">PROCHAINE PRÉVISION</div>
+              <div class="kpi-value" style="color:#22d3ee">${{ animNextFc | number:'1.0-0' }}</div>
+              <div class="kpi-sub" [style.color]="trendUp ? '#ef4444' : '#22c55e'">
+                {{ trendUp ? '▲' : '▼' }} {{ data.kpis.next_forecast.label }}
+              </div>
+            </div>
+
+            <div class="kpi-card"
+                 [ngStyle]="{'--accent': costDelta > 0 ? '#ef4444' : '#22c55e'}">
+              <div class="kpi-label">DELTA MENSUEL</div>
+              <div class="kpi-value" [style.color]="costDelta > 0 ? '#ef4444' : '#22c55e'">
+                {{ costDelta > 0 ? '+' : '-' }}${{ animDelta | number:'1.0-0' }}
+              </div>
+              <div class="kpi-sub">
+                {{ data.kpis.monthly_delta.delta_pct | number:'1.1-1' }} %
+                {{ costDelta > 0 ? 'augmentation' : 'diminution' }}
+              </div>
+            </div>
+
+            <div class="kpi-card" style="--accent:#ef4444">
+              <div class="kpi-label">ACTIONS CRITIQUES</div>
+              <div class="kpi-value" style="color:#ef4444">{{ animCritical }}</div>
+              <div class="kpi-sub">{{ recs.length }} recommandations au total</div>
+            </div>
+
+          </div>
+
+          <!-- Graphique chronologique -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-label">HISTORIQUE DES COÛTS + PRÉVISION ML</div>
+                <div class="chart-sub">
+                  {{ data.summary.billing_months }} mois réels
+                  &nbsp;·&nbsp;
+                  {{ data.forecast.length }} mois prévus
+                  &nbsp;·&nbsp;
+                  Modèle : {{ data.summary.best_model }}
+                </div>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="leg amber"></span>Réel</span>
+                <span class="legend-item"><span class="leg cyan dash"></span>Prévision</span>
+                <span class="legend-item"><span class="leg green dash"></span>Borne inf.</span>
+                <span class="legend-item"><span class="leg red dash"></span>Borne sup.</span>
+              </div>
+            </div>
+            <div class="chart-wrap h300">
+              <canvas baseChart
+                      [data]="timelineChartData"
+                      [options]="timelineChartOptions"
+                      type="line">
+              </canvas>
+            </div>
+          </div>
+
+          <!-- Ligne basse — 2 colonnes -->
+          <div class="two-col">
+            <div class="chart-card">
+              <div class="chart-label">VARIATION MENSUELLE (%)</div>
+              <div class="chart-wrap h220">
+                <canvas baseChart
+                        [data]="momChartData"
+                        [options]="momChartOptions"
+                        type="bar">
+                </canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-label" style="margin-bottom:12px">RÉPARTITION DES ÉCONOMIES</div>
+              <div class="chart-wrap h220">
+                <canvas baseChart
+                        [data]="savingsPieData"
+                        [options]="savingsPieOptions"
+                        type="doughnut">
+                </canvas>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      }
+
+      <!-- ══ PRÉVISIONS ════════════════════════════════════════════════════════ -->
+      @if (activeTab === 'forecast') {
+        <section class="tab-content">
+
+          <!-- 3 cartes de prévision -->
+          <div class="fc-grid">
+            @for (f of data.forecast; track f.month; let i = $index) {
+              <div class="fc-card" [style.border-top-color]="fcColors[i]">
+                <div class="fc-label" [style.color]="fcColors[i]">
+                  MOIS {{ i + 1 }} · {{ f.month_label }}
+                </div>
+                <div class="fc-value" [style.color]="fcColors[i]">
+                  ${{ f.predicted | number:'1.0-0' }}
+                </div>
+                <div class="fc-bounds">
+                  <div>
+                    <div class="bound-label">BORNE INFÉRIEURE</div>
+                    <div class="bound-val" style="color:#22c55e">${{ f.lower | number:'1.0-0' }}</div>
+                  </div>
+                  <div>
+                    <div class="bound-label">BORNE SUPÉRIEURE</div>
+                    <div class="bound-val" style="color:#ef4444">${{ f.upper | number:'1.0-0' }}</div>
+                  </div>
+                </div>
+                <div class="ci-track">
+                  <div class="ci-fill"></div>
+                  <div class="ci-needle"
+                       [style.left.%]="(f.predicted / f.upper) * 100"
+                       [style.background]="fcColors[i]">
+                  </div>
+                </div>
+                <div class="ci-pct">
+                  IC ±{{ ((f.upper - f.predicted) / f.predicted * 100) | number:'1.0-0' }} %
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Graphique IC complet -->
+          <div class="chart-card">
+            <div class="chart-label">CHRONOLOGIE COMPLÈTE — RÉEL + INTERVALLES DE CONFIANCE</div>
+            <div class="chart-wrap h340">
+              <canvas baseChart
+                      [data]="ciChartData"
+                      [options]="ciChartOptions"
+                      type="line">
+              </canvas>
+            </div>
+          </div>
+
+          <!-- Tableau historique — affiché seulement si les données sont présentes -->
+          @if (data.historical_monthly && data.historical_monthly.length > 0) {
+            <div class="chart-card">
+              <div class="chart-label" style="margin-bottom:14px">DONNÉES HISTORIQUES MENSUELLES</div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                  <tr>
+                    <th>Mois</th>
+                    <th>Coût total</th>
+                    <th>Δ mensuel</th>
+                    <th>Variation %</th>
+                    <th>Décalage 1</th>
+                    <th>Moy. glissante 3M</th>
+                    <th>T</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                    @for (m of data.historical_monthly; track m.month) {
+                      <tr>
+                        <td class="col-bright fw600">{{ fmtDate(m.month) }}</td>
+                        <td class="col-amber fw700">{{ fmtMoney(m.total_cost) }}</td>
+                        <td [style.color]="m.mom_change > 0 ? '#ef4444' : '#22c55e'">
+                          {{ m.mom_change !== null
+                          ? ((m.mom_change > 0 ? '+' : '') + fmtMoney(m.mom_change))
+                          : '—' }}
+                        </td>
+                        <td>
+                          <span class="badge"
+                                [style.color]="m.mom_pct_change > 0 ? '#ef4444' : '#22c55e'"
+                                [style.background]="m.mom_pct_change > 0 ? 'rgba(239,68,68,.15)' : 'rgba(34,197,94,.15)'"
+                                [style.border-color]="m.mom_pct_change > 0 ? 'rgba(239,68,68,.4)' : 'rgba(34,197,94,.4)'">
+                            {{ m.mom_pct_change !== null
+                            ? ((m.mom_pct_change > 0 ? '+' : '') + (m.mom_pct_change | number:'1.1-1') + ' %')
+                            : '—' }}
+                          </span>
+                        </td>
+                        <td class="col-dim">{{ m.lag_1 !== null ? fmtMoney(m.lag_1) : '—' }}</td>
+                        <td class="col-dim">{{ m.rolling_3_mean !== null ? fmtMoney(m.rolling_3_mean) : '—' }}</td>
+                        <td><span class="q-badge">T{{ m.quarter }}</span></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+
+        </section>
+      }
+
+      <!-- ══ RECOMMANDATIONS ════════════════════════════════════════════════════ -->
+      @if (activeTab === 'recommendations') {
+        <section class="tab-content">
+
+          <!-- Bannière économies -->
+          <div class="savings-hero">
+            <div class="hero-left">
+              <div class="chart-label" style="color:#22c55e;margin-bottom:6px">
+                ÉCONOMIES TOTALES IDENTIFIÉES
+              </div>
+              <div class="hero-value">
+                ${{ animSavings | number:'1.0-0' }}<span class="hero-unit">/mois</span>
+              </div>
+              <div class="hero-sub">
+                Annualisé : <span class="col-green">${{ (annualSavings / 1000) | number:'1.0-0' }}k</span>
+              </div>
+            </div>
+            <div class="hero-breakdown">
+              @for (r of recs.slice(0, 4); track r.titre) {
+                <div class="bd-item"
+                     [style.border-color]="priorityColor(r.priorite) + '44'"
+                     [style.background]="priorityBg(r.priorite)">
+                  <div class="bd-label">{{ r.titre.substring(0, 28) }}</div>
+                  <div class="bd-val" [style.color]="priorityColor(r.priorite)">
+                    {{ fmtMoney(r.economie_mensuelle) }}/mois
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Graphique barres économies -->
+          <div class="chart-card">
+            <div class="chart-label" style="margin-bottom:14px">
+              ÉCONOMIES MENSUELLES PAR RECOMMANDATION
+            </div>
+            <div class="chart-wrap h180">
+              <canvas baseChart
+                      [data]="savingsBarData"
+                      [options]="savingsBarOptions"
+                      type="bar">
+              </canvas>
+            </div>
+          </div>
+
+          <!-- Cartes de recommandations -->
+          <div class="rec-list">
+            @for (r of recs; track r.titre) {
+              <div class="rec-card"
+                   [style.border-left-color]="priorityColor(r.priorite)"
+                   [class.expanded]="isExpanded(r.titre)"
+                   (click)="toggleRec(r.titre)">
+
+                <div class="rec-top">
+                  <div class="rec-info">
+                    <div class="rec-header-row">
+                      <span class="prio-badge"
+                            [style.color]="priorityColor(r.priorite)"
+                            [style.background]="priorityBg(r.priorite)"
+                            [style.border-color]="priorityColor(r.priorite) + '55'">
+                        {{ priorityLabel(r.priorite) }}
+                      </span>
+                      <span class="rec-title">{{ r.titre }}</span>
+                    </div>
+                    <p class="rec-desc">{{ r.description }}</p>
+                    @if (r.economie_mensuelle > 0) {
+                      <div class="rec-progress">
+                        <div class="rec-progress-track">
+                          <div class="rec-progress-fill"
+                               [style.width.%]="savingsPct(r)"
+                               [style.background]="priorityColor(r.priorite)">
+                          </div>
+                        </div>
+                        <div class="rec-progress-lbl">
+                          {{ savingsPct(r) | number:'1.1-1' }} % du potentiel total d'économies
+                        </div>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="rec-saving">
+                    @if (r.economie_mensuelle > 0) {
+                      <div class="rec-saving-val" [style.color]="priorityColor(r.priorite)">
+                        {{ fmtMoney(r.economie_mensuelle) }}
+                      </div>
+                      <div class="rec-saving-unit">par mois</div>
+                      <div class="rec-saving-annual">{{ fmtMoney(r.economie_annuelle) }}/an</div>
+                    } @else {
+                      <div class="col-dim" style="font-size:11px">Aucune économie directe</div>
+                    }
+                    <span class="items-badge"
+                          [style.color]="priorityColor(r.priorite)"
+                          [style.background]="priorityBg(r.priorite)"
+                          [style.border-color]="priorityColor(r.priorite) + '44'">
+                      {{ r.items_affectes | number }} éléments
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Étapes — affichées quand déplié -->
+                @if (isExpanded(r.titre)) {
+                  <div class="rec-steps">
+                    <div class="steps-label">ÉTAPES DE REMÉDIATION</div>
+                    @for (s of r.etapes; track s; let j = $index) {
+                      <div class="step-row">
+                        <div class="step-num"
+                             [style.color]="priorityColor(r.priorite)"
+                             [style.background]="priorityBg(r.priorite)"
+                             [style.border-color]="priorityColor(r.priorite) + '55'">
+                          {{ (j + 1).toString().padStart(2, '0') }}
+                        </div>
+                        <code class="step-cmd">{{ s }}</code>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <div class="rec-toggle">
+                  {{ isExpanded(r.titre) ? '▲ masquer les étapes' : '▼ afficher les étapes' }}
+                </div>
+              </div>
+            }
+          </div>
+
+        </section>
+      }
+
+      <!-- ══ DONNÉES BRUTES ════════════════════════════════════════════════════ -->
+      @if (activeTab === 'raw') {
+        <section class="tab-content">
+          <div class="chart-card">
+            <div class="chart-label" style="margin-bottom:12px">RÉPONSE BRUTE DE L'API</div>
+            <pre class="raw-pre">{{ rawJson }}</pre>
+          </div>
+        </section>
+      }
+
+    </div>
+  }
+
+</div>

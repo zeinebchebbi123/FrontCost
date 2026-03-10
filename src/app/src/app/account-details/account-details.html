@@ -1,0 +1,219 @@
+<div class="container mx-auto p-6 max-w-7xl animate-fade-in">
+
+  <!-- Loading Spinner -->
+  @if (loading) {
+    <mat-card class="loading-card">
+      <mat-card-content class="text-center py-16">
+        <mat-spinner class="mx-auto" diameter="60"></mat-spinner>
+        <p class="mt-4 text-gray-600 text-lg">Chargement des données...</p>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Volumes Table -->
+  @if (!loading && volumes.length > 0) {
+    <mat-card class="table-card shadow-xl">
+      <mat-card-header class="card-header-modern">
+
+        <!-- Row 1: Title + Badge -->
+        <div class="flex items-center justify-between w-full">
+          <div class="flex items-center gap-3">
+            <div class="header-content">
+              <h1 class="page-subtitle">Détails des volumes et ressources</h1>
+            </div>
+          </div>
+          <span class="volume-count-badge-modern">
+            <mat-icon class="badge-icon">dns</mat-icon>
+            {{ filteredCount }} / {{ volumes.length }} VMs
+          </span>
+        </div>
+
+        <!-- Row 2: Filter Bar -->
+        <div class="filter-bar">
+
+          <!-- Search by name -->
+          <mat-form-field appearance="outline" class="filter-search">
+            <mat-label>Rechercher une VM</mat-label>
+            <input matInput
+                   [value]="searchText"
+                   (input)="onSearch($event)"
+                   placeholder="Nom de la VM...">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <!-- State filter -->
+          <mat-form-field appearance="outline" class="filter-state">
+            <mat-label>Statut</mat-label>
+            <mat-select [value]="selectedState" (selectionChange)="onStateChange($event.value)">
+              <mat-option value="all">Tous</mat-option>
+              <mat-option value="running">En cours d'exécution</mat-option>
+              <mat-option value="stopped">Arrêté</mat-option>
+              <mat-option value="terminated">Terminé</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Reset -->
+          @if (searchText || selectedState !== 'all') {
+            <button mat-stroked-button class="filter-reset-btn" (click)="resetFilters()">
+              <mat-icon>filter_alt_off</mat-icon>
+              Réinitialiser
+            </button>
+          }
+
+        </div>
+
+      </mat-card-header>
+
+      <mat-card-content class="!p-0">
+        <div class="table-wrapper-modern">
+          <table mat-table [dataSource]="dataSource" class="modern-table-enhanced">
+
+            <!-- Name -->
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="header-cell-content">
+                  <mat-icon class="header-icon">label</mat-icon>
+                  Nom
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let vol">
+                <div class="cell-with-icon">
+                  <mat-icon class="cell-icon">computer</mat-icon>
+                  <span class="font-semibold text-gray-900">{{ vol.name || 'N/A' }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- State -->
+            <ng-container matColumnDef="state">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="header-cell-content">
+                  <mat-icon class="header-icon">power_settings_new</mat-icon>
+                  Status
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let vol">
+                <span class="status-badge-modern"
+                      [class.status-running]="vol.state === 'running'"
+                      [class.status-stopped]="vol.state === 'stopped'"
+                      [class.status-other]="vol.state !== 'running' && vol.state !== 'stopped'">
+                  <span class="status-dot-modern"></span>
+                  {{ vol.state | titlecase }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- VM Monthly Cost -->
+            <ng-container matColumnDef="vm_monthly_cost">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="header-cell-content">
+                  <mat-icon class="header-icon">payments</mat-icon>
+                  Coût VM/Mois
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let vol">
+                <span class="cost-badge cost-vm">
+                  ${{ vol.vm_monthly_cost | number:'1.2-2' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Disk Count -->
+            <ng-container matColumnDef="disk_count">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="header-cell-content">
+                  <mat-icon class="header-icon">storage</mat-icon>
+                  Disques
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let vol">
+                <span class="disk-badge-modern">
+                  <mat-icon class="disk-icon">album</mat-icon>
+                  {{ vol.disk_count || 0 }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Total Disk Cost -->
+            <ng-container matColumnDef="volumes_cost">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="header-cell-content">
+                  <mat-icon class="header-icon">account_balance</mat-icon>
+                  Coût des disques
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let vol">
+                <span class="cost-badge cost-disk">
+                  ${{ vol.volumes_cost | number:'1.2-2' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Encrypted -->
+            <ng-container matColumnDef="encrypted">
+              <th mat-header-cell *matHeaderCellDef class="text-center">
+                <div class="header-cell-content justify-center">
+                  <mat-icon class="header-icon">enhanced_encryption</mat-icon>
+                  Crypté
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let vol" class="text-center">
+                <div class="encryption-wrapper">
+                  <mat-icon class="encryption-icon-modern"
+                            [class.encrypted-yes]="vol.encrypted"
+                            [class.encrypted-no]="!vol.encrypted">
+                    {{ vol.encrypted ? 'lock' : 'lock_open' }}
+                  </mat-icon>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns" class="header-row-modern"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                class="data-row-modern hover:bg-blue-50 transition-all"></tr>
+
+            <!-- No results row -->
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell no-results-cell" [attr.colspan]="displayedColumns.length">
+                <div class="no-results-content">
+                  <mat-icon>search_off</mat-icon>
+                  <span>Aucun résultat pour "{{ searchText }}"</span>
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Paginator -->
+          <div class="paginator-wrapper-modern">
+            <mat-paginator
+              #paginator
+              [length]="totalItems"
+              [pageSize]="perPage"
+              [pageSizeOptions]="[5, 10, 25, 50]"
+              [pageIndex]="currentPage - 1"
+              [showFirstLastButtons]="true"
+              class="custom-paginator">
+            </mat-paginator>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Empty State -->
+  @if (!loading && volumes.length === 0) {
+    <mat-card class="empty-state-card-modern">
+      <mat-card-content class="text-center py-20">
+        <div class="empty-icon-container">
+          <mat-icon class="empty-icon">cloud_off</mat-icon>
+        </div>
+        <h3 class="empty-title-modern">Aucun Volume Trouvé</h3>
+        <p class="empty-subtitle-modern">Cette souscription n'a pas encore de volumes configurés.</p>
+        <button mat-raised-button color="primary" (click)="goBack()" class="mt-6">
+          <mat-icon>arrow_back</mat-icon>
+          Retour aux Comptes
+        </button>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

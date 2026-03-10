@@ -1,0 +1,256 @@
+<div class="container mx-auto p-6 max-w-7xl">
+
+  <!-- Header Section with Gradient -->
+  <div class="page-header mb-8">
+    <div class="flex justify-between items-center">
+      <h5 class="page-title text-3xl font-bold"> Dashboard des comptes AWS</h5>
+      <!-- Simple refresh button; no disabled binding to avoid change-detection noise -->
+<!--      <button mat-button color="primary" (click)="refresh()" class="flex items-center gap-2">-->
+<!--        <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="refresh"></mat-icon>-->
+<!--      </button>-->
+    </div>
+  </div>
+
+  <!-- Cost Summary / Stats Cards -->
+<!--  <div class="stats-grid mb-8">-->
+<!--    <div class="stat-card purple-gradient">-->
+<!--      <div class="stat-icon">-->
+<!--        <mat-icon>business</mat-icon>-->
+<!--      </div>-->
+<!--      <div class="stat-content">-->
+<!--        <p class="stat-title">Total Accounts</p>-->
+<!--        <p class="stat-title">Total Accounts</p>-->
+<!--&lt;!&ndash;        <h3 class="stat-number">{{ totalAccounts }}</h3>&ndash;&gt;-->
+<!--        <p class="stat-change positive">-->
+<!--          <span class="arrow">↑</span> Active accounts-->
+<!--        </p>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    <div class="stat-card blue-gradient">-->
+<!--      <div class="stat-icon">-->
+<!--        <mat-icon>check_circle</mat-icon>-->
+<!--      </div>-->
+<!--      <div class="stat-content">-->
+<!--        <p class="stat-title">VPC Only</p>-->
+<!--        <h3 class="stat-number">{{ vpcOnlyCount }}</h3>-->
+<!--        <p class="stat-change neutral">-->
+<!--          <span class="arrow">→</span> VPC accounts-->
+<!--        </p>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    <div class="stat-card green-gradient">-->
+<!--      <div class="stat-icon">-->
+<!--        <mat-icon>schedule</mat-icon>-->
+<!--      </div>-->
+<!--      <div class="stat-content">-->
+<!--        <p class="stat-title">Recent Updates</p>-->
+<!--        <h3 class="stat-number">{{ recentUpdatesCount }}</h3>-->
+<!--        <p class="stat-change positive">-->
+<!--          <span class="arrow">↓</span> Last 24h-->
+<!--        </p>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    <div class="stat-card orange-gradient">-->
+<!--      <div class="stat-icon">-->
+<!--        <mat-icon>error</mat-icon>-->
+<!--      </div>-->
+<!--      <div class="stat-content">-->
+<!--        <p class="stat-title">Errors/Warnings</p>-->
+<!--        <h3 class="stat-number">{{ errorCount }}</h3>-->
+<!--        <p class="stat-change negative">-->
+<!--          <span class="arrow">↑</span> Needs attention-->
+<!--        </p>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </div>-->
+
+  <!-- Main Data Table Card -->
+  <mat-card class="table-card">
+    <mat-card-header class="custom-card-header">
+      <div class="header-left">
+        <div class="card-icon">
+          <mat-icon>account_balance</mat-icon>
+        </div>
+        <div>
+          <mat-card-title>Les détails des comptes AWS</mat-card-title>
+          <mat-card-subtitle>Aperçu complet de tous les comptes AWS</mat-card-subtitle>
+        </div>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Search / Filters Toolbar -->
+      <div class="table-toolbar mb-6">
+        <mat-form-field appearance="outline" class="toolbar-field search-field">
+          <mat-label>Search Accounts</mat-label>
+          <input matInput [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Name, Amazon name, Owner ID, Region...">
+          <mat-icon matPrefix>search</mat-icon>
+          @if (searchTerm){ <button  mat-icon-button matSuffix (click)="searchTerm=''; onSearch()">
+            <mat-icon>close</mat-icon>
+          </button>}
+        </mat-form-field>
+
+<!--        <mat-form-field appearance="outline" class="toolbar-field state-field">-->
+<!--          <mat-label>Status</mat-label>-->
+<!--          <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilters()">-->
+<!--            <mat-option value="all">All Status</mat-option>-->
+<!--            <mat-option value="active">Active</mat-option>-->
+<!--            <mat-option value="warning">Warning</mat-option>-->
+<!--            <mat-option value="error">Error</mat-option>-->
+<!--          </mat-select>-->
+<!--        </mat-form-field>-->
+
+<!--        <button class="clear-btn" (click)="clearFilters()" [disabled]="!searchTerm && statusFilter==='all'">-->
+<!--          Clear Filters-->
+<!--        </button>-->
+      </div>
+
+      <!-- Loading Overlay -->
+<!--      @if (!!loading){-->
+<!--      <div class="loading-overlay">-->
+<!--        <div class="spinner-container">-->
+<!--          <mat-spinner diameter="50" strokeWidth="4"></mat-spinner>-->
+<!--          <div class="loading-text">-->
+<!--            <p class="loading-title">Loading AWS Accounts</p>-->
+<!--            <p class="loading-subtitle">Please wait...</p>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>}-->
+
+      <!-- Table -->
+      <div class="table-container" >
+
+        <table mat-table [dataSource]="filteredAccounts" matSort class="modern-table">
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef >Status</th>
+            <td mat-cell *matCellDef="let account">
+           <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium"
+                 [ngClass]="{
+        'bg-green-100 text-green-800 border border-green-200': account.status?.level?.toLowerCase() === 'green',
+        'bg-yellow-100 text-yellow-800 border border-yellow-200': account.status?.level?.toLowerCase() === 'yellow',
+        'bg-red-100 text-red-800 border border-red-200': account.status?.level?.toLowerCase() === 'red',
+        'bg-gray-100 text-gray-800 border border-gray-200': !account.status?.level || (account.status.level.toLowerCase() !== 'green' && account.status.level.toLowerCase() !== 'yellow' && account.status.level.toLowerCase() !== 'red')
+      }">
+  <span class="w-2 h-2 rounded-full"
+        [ngClass]="{
+          'bg-green-600': account.status?.level?.toLowerCase() === 'green',
+          'bg-yellow-600': account.status?.level?.toLowerCase() === 'yellow',
+          'bg-red-600': account.status?.level?.toLowerCase() === 'red',
+          'bg-gray-600': !account.status?.level
+        }"></span>
+             {{ account.status?.level || 'Unknown' }}
+</span>
+            </td>
+          </ng-container>
+
+          <!-- Account Name -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom de compte</th>
+            <td mat-cell *matCellDef="let account">
+              <div class="name-cell">
+                <div>
+                  <span class="account-name">{{ account.name }}</span>
+                  <span class="text-xs text-gray-500 block">ID: {{ account.id }}</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Amazon Name -->
+          <ng-container matColumnDef="amazon_name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom</th>
+            <td mat-cell *matCellDef="let account">
+              <span class="text-gray-700">{{ account.amazon_name || 'N/A' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Owner ID -->
+          <ng-container matColumnDef="owner_id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID du propriétaire</th>
+            <td mat-cell *matCellDef="let account">
+              <code class="instance-id">{{ account.owner_id }}</code>
+            </td>
+          </ng-container>
+
+          <!-- Type -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+            <td mat-cell *matCellDef="let account">
+              <mat-chip class="type-chip">{{ account.account_type }}</mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Region -->
+          <ng-container matColumnDef="region">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Region</th>
+            <td mat-cell *matCellDef="let account">
+              <mat-chip class="region-chip">
+                <mat-icon class="mr-1 text-sm">public</mat-icon>
+                {{ account.region }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Cluster -->
+          <ng-container matColumnDef="cluster_name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Cluster</th>
+            <td mat-cell *matCellDef="let account">
+              <span class="cluster-name" [matTooltip]="account.cluster_name || 'N/A'">
+                {{ account.cluster_name || 'N/A' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- VPC Only -->
+          <ng-container matColumnDef="vpc_only">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center">VPC</th>
+            <td mat-cell *matCellDef="let account" class="text-center">
+              @if (account.vpc_only) {
+                <mat-chip class="vpc-chip vpc-yes">
+                  <mat-icon class="mr-1 text-sm">check_circle</mat-icon>
+                  VPC
+                </mat-chip>
+              } @else {
+                <mat-chip class="vpc-chip vpc-no">
+                  <mat-icon class="mr-1 text-sm">cancel</mat-icon>
+                  Classic
+                </mat-chip>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Updated At -->
+          <ng-container matColumnDef="updated_at">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Last Updated</th>
+            <td mat-cell *matCellDef="let account">
+              <div class="flex items-center text-sm text-gray-600">
+                <mat-icon class="mr-1 text-gray-400">schedule</mat-icon>
+                {{ formatDate(account.updated_at) }}
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="data-row hover:bg-gray-50"   (click)="onAccountClick(row)"></tr>
+
+          <!-- Empty State -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+              <div class="empty-state">
+                <mat-icon class="text-gray-400 mb-4" style="font-size: 64px;">inbox</mat-icon>
+                <p class="empty-title">Pas des comptes</p>
+                <p class="empty-subtitle">Essayez de modifier votre recherche ou vos filtres.</p>
+<!--                <button mat-button color="primary" (click)="clearFilters()">Clear Filters</button>-->
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
