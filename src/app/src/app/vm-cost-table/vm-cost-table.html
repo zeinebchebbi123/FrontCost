@@ -1,10 +1,6 @@
 <div class="container">
   <!-- Header Section with Gradient -->
-  <div class="page-header">
 
-      <div>
-        <h5 class="page-title">Dashboard des infrastructures cloud  </h5>
-      </div>
 
     <!-- <div class="header-stats">
       <div class="stat-badge">
@@ -20,7 +16,6 @@
         <span class="stat-label">Disk Cost</span>
       </div>
     </div> -->
-  </div>
 
   <!-- Cost Summary Cards -->
   <div class="stats-grid">
@@ -93,19 +88,7 @@
 
   <!-- Main Data Table Card -->
   <mat-card class="table-card">
-    <mat-card-header class="custom-card-header">
-      <div class="header-left">
-        <div class="card-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 3h18v18H3zM21 9H3M21 15H3M9 3v18"></path>
-          </svg>
 
-        </div>
-        <div>
-          <mat-card-title>Les détails des machines virtuels</mat-card-title>
-
-        </div>
-      </div>
 
 
 <!--      <div class="header-actions">-->
@@ -118,7 +101,7 @@
 
 <!--        </button>-->
 <!--      </div>-->
-    </mat-card-header>
+
 
     <mat-card-content>
       <!-- Search / Filters -->
@@ -218,7 +201,7 @@
           </ng-container>
 
           <!-- VM Cost with Icon -->
-          <ng-container matColumnDef="vm_monthly_cost">
+          <ng-container matColumnDef="vm_cost">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>
               <div class="header-cell">
 
@@ -226,7 +209,7 @@
               </div>
             </th>
             <td mat-cell *matCellDef="let element">
-              <span class="cost-value">${{ element.vm_monthly_cost | number:'1.2-2' }}</span>
+              <span class="cost-value">${{ element.vm_cost | number:'1.2-2' }}</span>
             </td>
           </ng-container>
 
@@ -259,7 +242,7 @@
               </div>
             </th>
             <td mat-cell *matCellDef="let element">
-              <span class="cost-value highlighted">${{ element.total_disk_cost | number:'1.2-2' }}</span>
+              <span class="cost-value highlighted">${{ element.disk_cost | number:'1.2-2' }}</span>
             </td>
           </ng-container>
 

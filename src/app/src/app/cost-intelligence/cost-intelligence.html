@@ -1,7 +1,6 @@
 <!-- cost-intelligence.component.html -->
 <div class="ci-root">
 
-  <!-- ── Erreur ─────────────────────────────────────────────────────────────── -->
   @if (error && !loading) {
     <div class="ci-error">
       <div class="error-card">
@@ -11,31 +10,28 @@
     </div>
   }
 
-  <!-- ── Tableau de bord principal ──────────────────────────────────────────── -->
   @if (data !== null) {
 
-    <!-- En-tête -->
     <header class="ci-header">
       <div class="header-left">
         <div class="status-row">
           <span class="pulse-dot"></span>
-          <span class="live-label">EN DIRECT</span>
+          <span class="live-label">En direct</span>
+          <span class="divider">·</span>
+          <span class="account-label">AWS Cost Intelligence</span>
         </div>
-        <h1 class="header-title">Optimisation des Coûts AWS</h1>
+        <h1 class="header-title">Optimisation des <span>Coûts AWS</span></h1>
       </div>
       <div class="header-savings-pill">
-        <div class="pill-label">POTENTIEL D'ÉCONOMIES MENSUEL</div>
+        <div class="pill-label">Potentiel d'économies mensuel</div>
         <div class="pill-value">${{ animSavings | number:'1.0-0' }}</div>
-        <div class="pill-sub">${{ (annualSavings / 1000) | number:'1.0-0' }}k / an</div>
+        <div class="pill-sub">${{ (annualSavings / 1000) | number:'1.0-0' }}k / an estimé</div>
       </div>
     </header>
 
-    <!-- Barre d'onglets -->
     <nav class="ci-tabs">
       @for (t of tabs; track t.id) {
-        <button
-          [class.active]="activeTab === t.id"
-          (click)="activeTab = $any(t.id)">
+        <button [class.active]="activeTab === t.id" (click)="activeTab = $any(t.id)">
           {{ t.label }}
         </button>
       }
@@ -43,31 +39,26 @@
 
     <div class="ci-body">
 
-      <!-- ══ VUE D'ENSEMBLE ════════════════════════════════════════════════════ -->
+      <!-- ══ VUE D'ENSEMBLE ══════════════════════════════════════════════════ -->
       @if (activeTab === 'overview') {
         <section class="tab-content">
 
-          <!-- Ligne KPI -->
           <div class="kpi-grid">
-
-            <div class="kpi-card" style="--accent:#f59e0b">
-              <div class="kpi-label">DERNIER RÉEL</div>
-              <div class="kpi-value" style="color:#f59e0b">${{ animLastCost | number:'1.0-0' }}</div>
+            <div class="kpi-card" style="--accent:#d97706">
+              <div class="kpi-label">Dernier réel</div>
+              <div class="kpi-value" style="color:#d97706">${{ animLastCost | number:'1.0-0' }}</div>
               <div class="kpi-sub">{{ data.kpis.last_actual.label }}</div>
             </div>
-
-            <div class="kpi-card" style="--accent:#22d3ee">
-              <div class="kpi-label">PROCHAINE PRÉVISION</div>
-              <div class="kpi-value" style="color:#22d3ee">${{ animNextFc | number:'1.0-0' }}</div>
-              <div class="kpi-sub" [style.color]="trendUp ? '#ef4444' : '#22c55e'">
+            <div class="kpi-card" style="--accent:#0891b2">
+              <div class="kpi-label">Prochaine prévision</div>
+              <div class="kpi-value" style="color:#0891b2">${{ animNextFc | number:'1.0-0' }}</div>
+              <div class="kpi-sub" [style.color]="trendUp ? '#dc2626' : '#059669'">
                 {{ trendUp ? '▲' : '▼' }} {{ data.kpis.next_forecast.label }}
               </div>
             </div>
-
-            <div class="kpi-card"
-                 [ngStyle]="{'--accent': costDelta > 0 ? '#ef4444' : '#22c55e'}">
-              <div class="kpi-label">DELTA MENSUEL</div>
-              <div class="kpi-value" [style.color]="costDelta > 0 ? '#ef4444' : '#22c55e'">
+            <div class="kpi-card" [ngStyle]="{'--accent': costDelta > 0 ? '#dc2626' : '#059669'}">
+              <div class="kpi-label">Delta mensuel</div>
+              <div class="kpi-value" [style.color]="costDelta > 0 ? '#dc2626' : '#059669'">
                 {{ costDelta > 0 ? '+' : '-' }}${{ animDelta | number:'1.0-0' }}
               </div>
               <div class="kpi-sub">
@@ -75,20 +66,17 @@
                 {{ costDelta > 0 ? 'augmentation' : 'diminution' }}
               </div>
             </div>
-
-            <div class="kpi-card" style="--accent:#ef4444">
-              <div class="kpi-label">ACTIONS CRITIQUES</div>
-              <div class="kpi-value" style="color:#ef4444">{{ animCritical }}</div>
+            <div class="kpi-card" style="--accent:#dc2626">
+              <div class="kpi-label">Actions critiques</div>
+              <div class="kpi-value" style="color:#dc2626">{{ animCritical }}</div>
               <div class="kpi-sub">{{ recs.length }} recommandations au total</div>
             </div>
-
           </div>
 
-          <!-- Graphique chronologique -->
           <div class="chart-card">
             <div class="chart-header">
               <div>
-                <div class="chart-label">HISTORIQUE DES COÛTS + PRÉVISION ML</div>
+                <div class="chart-label">Historique des coûts + Prévision ML</div>
                 <div class="chart-sub">
                   {{ data.summary.billing_months }} mois réels
                   &nbsp;·&nbsp;
@@ -105,34 +93,21 @@
               </div>
             </div>
             <div class="chart-wrap h300">
-              <canvas baseChart
-                      [data]="timelineChartData"
-                      [options]="timelineChartOptions"
-                      type="line">
-              </canvas>
+              <canvas baseChart [data]="timelineChartData" [options]="timelineChartOptions" type="line"></canvas>
             </div>
           </div>
 
-          <!-- Ligne basse — 2 colonnes -->
           <div class="two-col">
             <div class="chart-card">
-              <div class="chart-label">VARIATION MENSUELLE (%)</div>
+              <div class="chart-label" style="margin-bottom:16px">Variation mensuelle (%)</div>
               <div class="chart-wrap h220">
-                <canvas baseChart
-                        [data]="momChartData"
-                        [options]="momChartOptions"
-                        type="bar">
-                </canvas>
+                <canvas baseChart [data]="momChartData" [options]="momChartOptions" type="bar"></canvas>
               </div>
             </div>
             <div class="chart-card">
-              <div class="chart-label" style="margin-bottom:12px">RÉPARTITION DES ÉCONOMIES</div>
+              <div class="chart-label" style="margin-bottom:16px">Répartition des économies</div>
               <div class="chart-wrap h220">
-                <canvas baseChart
-                        [data]="savingsPieData"
-                        [options]="savingsPieOptions"
-                        type="doughnut">
-                </canvas>
+                <canvas baseChart [data]="savingsPieData" [options]="savingsPieOptions" type="doughnut"></canvas>
               </div>
             </div>
           </div>
@@ -140,28 +115,27 @@
         </section>
       }
 
-      <!-- ══ PRÉVISIONS ════════════════════════════════════════════════════════ -->
+      <!-- ══ PRÉVISIONS ══════════════════════════════════════════════════════ -->
       @if (activeTab === 'forecast') {
         <section class="tab-content">
 
-          <!-- 3 cartes de prévision -->
           <div class="fc-grid">
             @for (f of data.forecast; track f.month; let i = $index) {
               <div class="fc-card" [style.border-top-color]="fcColors[i]">
                 <div class="fc-label" [style.color]="fcColors[i]">
-                  MOIS {{ i + 1 }} · {{ f.month_label }}
+                  Mois {{ i + 1 }} · {{ f.month_label }}
                 </div>
                 <div class="fc-value" [style.color]="fcColors[i]">
                   ${{ f.predicted | number:'1.0-0' }}
                 </div>
                 <div class="fc-bounds">
                   <div>
-                    <div class="bound-label">BORNE INFÉRIEURE</div>
-                    <div class="bound-val" style="color:#22c55e">${{ f.lower | number:'1.0-0' }}</div>
+                    <div class="bound-label">Borne inférieure</div>
+                    <div class="bound-val" style="color:#059669">${{ f.lower | number:'1.0-0' }}</div>
                   </div>
                   <div>
-                    <div class="bound-label">BORNE SUPÉRIEURE</div>
-                    <div class="bound-val" style="color:#ef4444">${{ f.upper | number:'1.0-0' }}</div>
+                    <div class="bound-label">Borne supérieure</div>
+                    <div class="bound-val" style="color:#dc2626">${{ f.upper | number:'1.0-0' }}</div>
                   </div>
                 </div>
                 <div class="ci-track">
@@ -172,39 +146,36 @@
                   </div>
                 </div>
                 <div class="ci-pct">
-                  IC ±{{ ((f.upper - f.predicted) / f.predicted * 100) | number:'1.0-0' }} %
+                  Intervalle de confiance ±{{ ((f.upper - f.predicted) / f.predicted * 100) | number:'1.0-0' }} %
                 </div>
               </div>
             }
           </div>
 
-          <!-- Graphique IC complet -->
+          <!-- FIX: CI chart now built independently with full history + forecast -->
           <div class="chart-card">
-            <div class="chart-label">CHRONOLOGIE COMPLÈTE — RÉEL + INTERVALLES DE CONFIANCE</div>
+            <div class="chart-label" style="margin-bottom:16px">
+              Chronologie complète — Réel + Intervalles de confiance
+            </div>
             <div class="chart-wrap h340">
-              <canvas baseChart
-                      [data]="ciChartData"
-                      [options]="ciChartOptions"
-                      type="line">
-              </canvas>
+              <canvas baseChart [data]="ciChartData" [options]="ciChartOptions" type="line"></canvas>
             </div>
           </div>
 
-          <!-- Tableau historique — affiché seulement si les données sont présentes -->
           @if (data.historical_monthly && data.historical_monthly.length > 0) {
             <div class="chart-card">
-              <div class="chart-label" style="margin-bottom:14px">DONNÉES HISTORIQUES MENSUELLES</div>
+              <div class="chart-label" style="margin-bottom:16px">Données historiques mensuelles</div>
               <div class="table-scroll">
                 <table class="data-table">
                   <thead>
                   <tr>
                     <th>Mois</th>
-                    <th>Coût total</th>
+                    <th>Coût EC2+EBS</th>
                     <th>Δ mensuel</th>
                     <th>Variation %</th>
                     <th>Décalage 1</th>
                     <th>Moy. glissante 3M</th>
-                    <th>T</th>
+                    <th>Trimestre</th>
                   </tr>
                   </thead>
                   <tbody>
@@ -212,16 +183,16 @@
                       <tr>
                         <td class="col-bright fw600">{{ fmtDate(m.month) }}</td>
                         <td class="col-amber fw700">{{ fmtMoney(m.total_cost) }}</td>
-                        <td [style.color]="m.mom_change > 0 ? '#ef4444' : '#22c55e'">
+                        <td [style.color]="m.mom_change > 0 ? '#dc2626' : '#059669'">
                           {{ m.mom_change !== null
                           ? ((m.mom_change > 0 ? '+' : '') + fmtMoney(m.mom_change))
                           : '—' }}
                         </td>
                         <td>
                           <span class="badge"
-                                [style.color]="m.mom_pct_change > 0 ? '#ef4444' : '#22c55e'"
-                                [style.background]="m.mom_pct_change > 0 ? 'rgba(239,68,68,.15)' : 'rgba(34,197,94,.15)'"
-                                [style.border-color]="m.mom_pct_change > 0 ? 'rgba(239,68,68,.4)' : 'rgba(34,197,94,.4)'">
+                                [style.color]="m.mom_pct_change > 0 ? '#dc2626' : '#059669'"
+                                [style.background]="m.mom_pct_change > 0 ? 'rgba(220,38,38,.08)' : 'rgba(5,150,105,.08)'"
+                                [style.border-color]="m.mom_pct_change > 0 ? 'rgba(220,38,38,.25)' : 'rgba(5,150,105,.25)'">
                             {{ m.mom_pct_change !== null
                             ? ((m.mom_pct_change > 0 ? '+' : '') + (m.mom_pct_change | number:'1.1-1') + ' %')
                             : '—' }}
@@ -241,15 +212,14 @@
         </section>
       }
 
-      <!-- ══ RECOMMANDATIONS ════════════════════════════════════════════════════ -->
+      <!-- ══ RECOMMANDATIONS ═════════════════════════════════════════════════ -->
       @if (activeTab === 'recommendations') {
         <section class="tab-content">
 
-          <!-- Bannière économies -->
           <div class="savings-hero">
             <div class="hero-left">
-              <div class="chart-label" style="color:#22c55e;margin-bottom:6px">
-                ÉCONOMIES TOTALES IDENTIFIÉES
+              <div class="chart-label" style="color:#059669;margin-bottom:8px">
+                Économies totales identifiées
               </div>
               <div class="hero-value">
                 ${{ animSavings | number:'1.0-0' }}<span class="hero-unit">/mois</span>
@@ -261,7 +231,7 @@
             <div class="hero-breakdown">
               @for (r of recs.slice(0, 4); track r.titre) {
                 <div class="bd-item"
-                     [style.border-color]="priorityColor(r.priorite) + '44'"
+                     [style.border-color]="priorityColor(r.priorite) + '33'"
                      [style.background]="priorityBg(r.priorite)">
                   <div class="bd-label">{{ r.titre.substring(0, 28) }}</div>
                   <div class="bd-val" [style.color]="priorityColor(r.priorite)">
@@ -272,21 +242,19 @@
             </div>
           </div>
 
-          <!-- Graphique barres économies -->
           <div class="chart-card">
-            <div class="chart-label" style="margin-bottom:14px">
-              ÉCONOMIES MENSUELLES PAR RECOMMANDATION
-            </div>
+            <div class="chart-label" style="margin-bottom:16px">Économies mensuelles par recommandation</div>
             <div class="chart-wrap h180">
-              <canvas baseChart
-                      [data]="savingsBarData"
-                      [options]="savingsBarOptions"
-                      type="bar">
-              </canvas>
+              <canvas baseChart [data]="savingsBarData" [options]="savingsBarOptions" type="bar"></canvas>
             </div>
           </div>
 
-          <!-- Cartes de recommandations -->
+          <div class="section-divider">
+            <div class="sd-line"></div>
+            <div class="sd-label">{{ recs.length }} recommandations</div>
+            <div class="sd-line"></div>
+          </div>
+
           <div class="rec-list">
             @for (r of recs; track r.titre) {
               <div class="rec-card"
@@ -300,7 +268,7 @@
                       <span class="prio-badge"
                             [style.color]="priorityColor(r.priorite)"
                             [style.background]="priorityBg(r.priorite)"
-                            [style.border-color]="priorityColor(r.priorite) + '55'">
+                            [style.border-color]="priorityColor(r.priorite) + '44'">
                         {{ priorityLabel(r.priorite) }}
                       </span>
                       <span class="rec-title">{{ r.titre }}</span>
@@ -329,37 +297,37 @@
                       <div class="rec-saving-unit">par mois</div>
                       <div class="rec-saving-annual">{{ fmtMoney(r.economie_annuelle) }}/an</div>
                     } @else {
-                      <div class="col-dim" style="font-size:11px">Aucune économie directe</div>
+                      <div class="col-dim" style="font-size:12px">Aucune économie directe</div>
                     }
                     <span class="items-badge"
                           [style.color]="priorityColor(r.priorite)"
                           [style.background]="priorityBg(r.priorite)"
-                          [style.border-color]="priorityColor(r.priorite) + '44'">
+                          [style.border-color]="priorityColor(r.priorite) + '33'">
                       {{ r.items_affectes | number }} éléments
                     </span>
                   </div>
                 </div>
 
-                <!-- Étapes — affichées quand déplié -->
+                <!-- FIX: steps use <p> not <code> — no terminal styling -->
                 @if (isExpanded(r.titre)) {
                   <div class="rec-steps">
-                    <div class="steps-label">ÉTAPES DE REMÉDIATION</div>
+                    <div class="steps-label">Étapes de remédiation</div>
                     @for (s of r.etapes; track s; let j = $index) {
                       <div class="step-row">
                         <div class="step-num"
                              [style.color]="priorityColor(r.priorite)"
                              [style.background]="priorityBg(r.priorite)"
-                             [style.border-color]="priorityColor(r.priorite) + '55'">
+                             [style.border-color]="priorityColor(r.priorite) + '44'">
                           {{ (j + 1).toString().padStart(2, '0') }}
                         </div>
-                        <code class="step-cmd">{{ s }}</code>
+                        <p class="step-cmd">{{ s }}</p>
                       </div>
                     }
                   </div>
                 }
 
                 <div class="rec-toggle">
-                  {{ isExpanded(r.titre) ? '▲ masquer les étapes' : '▼ afficher les étapes' }}
+                  {{ isExpanded(r.titre) ? '▲ Masquer les étapes' : '▼ Afficher les étapes' }}
                 </div>
               </div>
             }
@@ -368,11 +336,11 @@
         </section>
       }
 
-      <!-- ══ DONNÉES BRUTES ════════════════════════════════════════════════════ -->
+      <!-- ══ DONNÉES BRUTES ══════════════════════════════════════════════════ -->
       @if (activeTab === 'raw') {
         <section class="tab-content">
           <div class="chart-card">
-            <div class="chart-label" style="margin-bottom:12px">RÉPONSE BRUTE DE L'API</div>
+            <div class="chart-label" style="margin-bottom:14px">Réponse brute de l'API</div>
             <pre class="raw-pre">{{ rawJson }}</pre>
           </div>
         </section>

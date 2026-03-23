@@ -76,7 +76,7 @@ export class AccountDetails implements OnInit {
   searchText = '';
   selectedState = 'all';
 
-  displayedColumns = ['name', 'state', 'vm_monthly_cost', 'volumes_cost', 'encrypted'];
+  displayedColumns = ['name', 'state', 'vm_cost', 'disks_cost', 'encrypted'];
 
   private destroy$ = new Subject<void>();
   private cdr = inject(ChangeDetectorRef);
@@ -157,6 +157,7 @@ export class AccountDetails implements OnInit {
     });
 
     this.dataSource.data = filtered;
+    console.log(this.dataSource, 'this.dataSource');
     this.filteredCount   = filtered.length;
     this.totalItems      = filtered.length;
 

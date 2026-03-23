@@ -73,7 +73,7 @@ export interface CostIntelligenceData {
   historical_monthly?: HistoricalPoint[];
 }
 
-// ── Priority maps (French keys) ────────────────────────────────────────────
+// ── Priority maps ──────────────────────────────────────────────────────────
 const P_COLOR: Record<string, string> = {
   'critique':    '#ef4444',
   'haute':       '#f59e0b',
@@ -114,7 +114,6 @@ export class CostIntelligence implements OnInit, OnDestroy {
 
   readonly fcColors = FC_COLORS;
 
-  // FIX: French tab labels
   readonly tabs = [
     { id: 'overview',        label: 'Vue d\'ensemble' },
     { id: 'forecast',        label: 'Prévisions' },
@@ -153,13 +152,7 @@ export class CostIntelligence implements OnInit, OnDestroy {
       next: (responseData: CostIntelligenceData) => {
         this.data    = responseData;
         this.loading = false;
-
-        // FIX: First detectChanges renders @if (data !== null) and creates the
-        // canvas elements in the DOM. Then setTimeout(0) defers chart building
-        // to the next macrotask — by which time all canvases exist and
-        // ng2-charts can initialise them properly.
         this.cdr.detectChanges();
-
         setTimeout(() => {
           this._buildAllCharts();
           this.cdr.detectChanges();
@@ -190,7 +183,6 @@ export class CostIntelligence implements OnInit, OnDestroy {
 
   get criticalCount()       { return this.recs.filter((r) => r.priorite === 'critique').length; }
   get lastCost()            { return this.data?.kpis?.last_actual?.valeur ?? 0; }
-  get prevCost()            { return this.lastCost - (this.data?.kpis?.monthly_delta?.delta ?? 0); }
   get costDelta()           { return this.data?.kpis?.monthly_delta?.delta ?? 0; }
   get nextFc()              { return this.data?.kpis?.next_forecast?.valeur ?? this.data?.forecast?.[0]?.predicted ?? 0; }
   get trendUp()             { return this.nextFc > this.lastCost; }
@@ -203,7 +195,6 @@ export class CostIntelligence implements OnInit, OnDestroy {
   priorityColor(p: string) { return P_COLOR[p] ?? '#60a5fa'; }
   priorityBg(p: string)    { return P_BG[p]    ?? '#0a1a3d'; }
 
-  // FIX: French priority display labels
   priorityLabel(p: string): string {
     const labels: Record<string, string> = {
       'critique':    'Critique',
@@ -244,7 +235,6 @@ export class CostIntelligence implements OnInit, OnDestroy {
   }
 
   private _animTo(target: number, setter: (v: number) => void, ms = 900): void {
-    // FIX: run outside Angular zone to avoid NG0100
     this.ngZone.runOutsideAngular(() => {
       let cur = 0;
       const inc = target / 55;
@@ -303,78 +293,131 @@ export class CostIntelligence implements OnInit, OnDestroy {
     this._buildMoM();
     this._buildSavingsPie();
     this._buildSavingsBar();
-    this.ciChartData    = { ...this.timelineChartData };
-    this.ciChartOptions = { ...this.timelineChartOptions };
+    this._buildCIChart();   // FIX: built independently, not a shallow copy
   }
 
+  // ── FIX: Bridge logic — only add bridge when historical data exists ─────────
   private _buildTimeline(): void {
-    const hist  = this.data!.historical_monthly ?? [];
-    const fc    = this.data!.forecast ?? [];
-    const hLen  = hist.length;
+    const hist = this.data!.historical_monthly ?? [];
+    const fc   = this.data!.forecast ?? [];
+    const hLen = hist.length;
+
+    // Bridge = last real value, used to visually connect real → forecast line
+    // Only added when we have historical data
     const bridge = hLen > 0 ? Math.round(hist.at(-1)!.total_cost) : null;
 
+    // Labels: all historical months + all forecast months
+    const labels = [
+      ...hist.map((m) => this.fmtDate(m.month)),
+      ...fc.map((f) => f.month_label)
+    ];
+
+    // Réel dataset: historical values, then nulls for forecast positions
+    const realData = [
+      ...hist.map((m) => Math.round(m.total_cost)),
+      ...fc.map(() => null as any)
+    ];
+
+    // FIX: Forecast/bounds datasets
+    // When hist exists: [null × (hLen-1), bridge, fc[0], fc[1], ...]
+    //   → line starts at last hist point and continues through forecast
+    // When hist is EMPTY: [fc[0], fc[1], fc[2]]
+    //   → no bridge needed, forecast fills all labels directly
+    const fcPadding = hLen > 0
+      ? [...new Array(Math.max(0, hLen - 1)).fill(null), bridge]
+      : [];
+
     this.timelineChartData = {
-      labels: [...hist.map((m) => this.fmtDate(m.month)), ...fc.map((f) => f.month_label)],
+      labels,
       datasets: [
         {
           label: 'Réel',
-          data: [...hist.map((m) => Math.round(m.total_cost)), ...fc.map(() => null as any)],
+          data: realData,
           borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.13)',
           fill: true, tension: 0.3, pointRadius: 4,
           pointBackgroundColor: '#f59e0b', borderWidth: 2.5, spanGaps: false
         },
         {
           label: 'Prévision',
-          data: [...new Array(Math.max(0, hLen - 1)).fill(null), bridge, ...fc.map((f) => Math.round(f.predicted))],
+          data: [...fcPadding, ...fc.map((f) => Math.round(f.predicted))],
           borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.08)',
           fill: true, tension: 0.3, borderDash: [6, 3],
           pointRadius: 5, pointBackgroundColor: '#22d3ee', borderWidth: 2, spanGaps: false
         },
         {
           label: 'Borne supérieure',
-          data: [...new Array(Math.max(0, hLen - 1)).fill(null), bridge, ...fc.map((f) => Math.round(f.upper))],
+          data: [...fcPadding, ...fc.map((f) => Math.round(f.upper))],
           borderColor: '#ef4444', backgroundColor: 'transparent',
           fill: false, tension: 0.3, borderDash: [2, 5],
           pointRadius: 0, borderWidth: 1, spanGaps: false
         },
         {
           label: 'Borne inférieure',
-          data: [...new Array(Math.max(0, hLen - 1)).fill(null), bridge, ...fc.map((f) => Math.round(f.lower))],
+          data: [...fcPadding, ...fc.map((f) => Math.round(f.lower))],
           borderColor: '#22c55e', backgroundColor: 'transparent',
           fill: false, tension: 0.3, borderDash: [2, 5],
           pointRadius: 0, borderWidth: 1, spanGaps: false
         }
       ]
     };
+
     this.timelineChartOptions = {
       ...this._base,
       plugins: {
         ...this._base!.plugins,
-        legend: { display: true, labels: { color: '#4d7a9e', font: { size: 10 }, boxWidth: 24, padding: 14 } }
+        legend: {
+          display: true,
+          labels: { color: '#4d7a9e', font: { size: 10 }, boxWidth: 24, padding: 14 }
+        }
       }
     };
   }
 
+  // ── FIX: MoM chart — now uses historical_monthly from API ─────────────────
   private _buildMoM(): void {
-    const hist   = (this.data!.historical_monthly ?? []).filter((m) => m.mom_pct_change != null);
-    const colors = hist.map((m) => (m.mom_pct_change > 0 ? 'rgba(239,68,68,0.82)' : 'rgba(34,197,94,0.82)'));
+    const hist = (this.data!.historical_monthly ?? [])
+      .filter((m) => m.mom_pct_change != null && m.mom_pct_change !== 0);
+
+    if (hist.length === 0) {
+      // No data — show empty state gracefully
+      this.momChartData = { labels: ['Pas de données'], datasets: [{ data: [0], backgroundColor: ['#1e3a4a'] }] };
+      this.momChartOptions = { ...this._base };
+      return;
+    }
+
+    const colors = hist.map((m) =>
+      m.mom_pct_change > 0 ? 'rgba(239,68,68,0.82)' : 'rgba(34,197,94,0.82)'
+    );
+
     this.momChartData = {
       labels: hist.map((m) => this.fmtDate(m.month)),
       datasets: [{
         label: 'Var. mensuelle %',
         data: hist.map((m) => +m.mom_pct_change.toFixed(2)),
-        backgroundColor: colors, borderRadius: 4
+        backgroundColor: colors,
+        borderRadius: 4
       }]
     };
+
     this.momChartOptions = {
       ...this._base,
       plugins: {
         ...this._base!.plugins,
-        tooltip: { ...this._base!.plugins!['tooltip'], callbacks: { label: (ctx) => ` ${(ctx.parsed as any).y?.toFixed(2)} %` } }
+        tooltip: {
+          ...this._base!.plugins!['tooltip'],
+          callbacks: { label: (ctx) => ` ${(ctx.parsed as any).y?.toFixed(1)} %` }
+        }
       },
       scales: {
         ...this._base!.scales,
-        y: { ...this._base!.scales!['y'], ticks: { color: '#4d7a9e', font: { size: 9 }, callback: (v) => `${v} %` } }
+        y: {
+          ...this._base!.scales!['y'],
+          ticks: {
+            color: '#4d7a9e',
+            font: { size: 9 },
+            callback: (v) => `${v} %`
+          }
+        }
       }
     };
   }
@@ -387,16 +430,23 @@ export class CostIntelligence implements OnInit, OnDestroy {
       datasets: [{
         data: withSavings.map((r) => Math.round(r.economie_mensuelle)),
         backgroundColor: colors.map((c) => c + 'cc'),
-        borderColor: colors, borderWidth: 1, hoverOffset: 8
+        borderColor: colors,
+        borderWidth: 1,
+        hoverOffset: 8
       }]
     };
     this.savingsPieOptions = {
       responsive: true, maintainAspectRatio: false, animation: { duration: 700 },
       plugins: {
-        legend: { position: 'right', labels: { color: '#7aa8cc', font: { size: 9 }, boxWidth: 10, padding: 10 } },
+        legend: {
+          position: 'right',
+          labels: { color: '#7aa8cc', font: { size: 9 }, boxWidth: 10, padding: 10 }
+        },
         tooltip: {
           backgroundColor: '#060d18', borderColor: '#162438', borderWidth: 1, bodyColor: '#c8dff0',
-          callbacks: { label: (ctx) => ` $${Math.round(+(ctx.raw as number)).toLocaleString('fr-FR')}/mois` }
+          callbacks: {
+            label: (ctx) => ` $${Math.round(+(ctx.raw as number)).toLocaleString('fr-FR')}/mois`
+          }
         }
       }
     };
@@ -413,15 +463,92 @@ export class CostIntelligence implements OnInit, OnDestroy {
         label: 'Économie mensuelle',
         data: sorted.map((r) => Math.round(r.economie_mensuelle)),
         backgroundColor: colors.map((c) => c + 'dd'),
-        borderColor: colors, borderWidth: 1, borderRadius: 4
+        borderColor: colors,
+        borderWidth: 1,
+        borderRadius: 4
       }]
     };
     this.savingsBarOptions = {
       ...this._base,
       indexAxis: 'y' as const,
       scales: {
-        x: { grid: { color: '#0f1e30' }, ticks: { color: '#4d7a9e', font: { size: 9 }, callback: (v) => this.fmtK(+v) }, border: { display: false } },
-        y: { grid: { color: '#0f1e30' }, ticks: { color: '#94a3b8', font: { size: 9 } }, border: { display: false } }
+        x: {
+          grid: { color: '#0f1e30' },
+          ticks: { color: '#4d7a9e', font: { size: 9 }, callback: (v) => this.fmtK(+v) },
+          border: { display: false }
+        },
+        y: {
+          grid: { color: '#0f1e30' },
+          ticks: { color: '#94a3b8', font: { size: 9 } },
+          border: { display: false }
+        }
+      }
+    };
+  }
+
+  // ── FIX: CI chart built independently — shows forecast only with confidence band ──
+  private _buildCIChart(): void {
+    const hist = this.data!.historical_monthly ?? [];
+    const fc   = this.data!.forecast ?? [];
+    const hLen = hist.length;
+    const bridge = hLen > 0 ? Math.round(hist.at(-1)!.total_cost) : null;
+
+    // CI chart shows the FULL picture: all real history + all forecast with bands
+    const allLabels = [
+      ...hist.map((m) => this.fmtDate(m.month)),
+      ...fc.map((f) => f.month_label)
+    ];
+
+    const fcPadding = hLen > 0
+      ? [...new Array(Math.max(0, hLen - 1)).fill(null), bridge]
+      : [];
+
+    // Confidence band = fill between lower and upper
+    this.ciChartData = {
+      labels: allLabels,
+      datasets: [
+        {
+          label: 'Réel',
+          data: [
+            ...hist.map((m) => Math.round(m.total_cost)),
+            ...fc.map(() => null as any)
+          ],
+          borderColor: '#f59e0b', backgroundColor: 'transparent',
+          fill: false, tension: 0.3, pointRadius: 3,
+          pointBackgroundColor: '#f59e0b', borderWidth: 2, spanGaps: false
+        },
+        {
+          label: 'Prévision',
+          data: [...fcPadding, ...fc.map((f) => Math.round(f.predicted))],
+          borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.10)',
+          fill: '+1', tension: 0.3, borderDash: [6, 3],   // fill toward upper
+          pointRadius: 4, pointBackgroundColor: '#22d3ee', borderWidth: 2, spanGaps: false
+        },
+        {
+          label: 'Borne supérieure',
+          data: [...fcPadding, ...fc.map((f) => Math.round(f.upper))],
+          borderColor: 'rgba(239,68,68,0.5)', backgroundColor: 'rgba(239,68,68,0.06)',
+          fill: false, tension: 0.3, borderDash: [2, 5],
+          pointRadius: 0, borderWidth: 1, spanGaps: false
+        },
+        {
+          label: 'Borne inférieure',
+          data: [...fcPadding, ...fc.map((f) => Math.round(f.lower))],
+          borderColor: 'rgba(34,197,94,0.5)', backgroundColor: 'rgba(34,211,238,0.06)',
+          fill: '-1', tension: 0.3, borderDash: [2, 5],   // fill toward forecast
+          pointRadius: 0, borderWidth: 1, spanGaps: false
+        }
+      ]
+    };
+
+    this.ciChartOptions = {
+      ...this._base,
+      plugins: {
+        ...this._base!.plugins,
+        legend: {
+          display: true,
+          labels: { color: '#4d7a9e', font: { size: 10 }, boxWidth: 24, padding: 14 }
+        }
       }
     };
   }

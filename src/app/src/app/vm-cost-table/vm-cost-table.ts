@@ -59,7 +59,7 @@ export class VmCostTable implements OnInit, AfterViewInit {
     'name',
     'instance_id',
     'state',
-    'vm_monthly_cost',
+    'vm_cost',
     'disk_count',
     'total_disk_cost',
   ];
@@ -100,9 +100,9 @@ export class VmCostTable implements OnInit, AfterViewInit {
         vm.name.toLowerCase().includes(query) ||
         vm.instance_id.toLowerCase().includes(query) ||
         vm.state.toLowerCase().includes(query) ||
-        String(vm.vm_monthly_cost).includes(query) ||
+        String(vm.vm_cost).includes(query) ||
         String(vm.disk_count).includes(query) ||
-        String(vm.total_disk_cost).includes(query);
+        String(vm.disks_cost).includes(query);
 
       const matchesState = state === 'all' || vm.state === state;
 
@@ -187,14 +187,14 @@ export class VmCostTable implements OnInit, AfterViewInit {
 
   getTotalVmCost(): number {
     return this.dataSource.data.reduce(
-      (sum, vm) => sum + vm.vm_monthly_cost,
+      (sum, vm) => sum + vm.vm_cost,
       0,
     );
   }
 
   getTotalDiskCost(): number {
     return this.dataSource.data.reduce(
-      (sum, vm) => sum + vm.total_disk_cost,
+      (sum, vm) => sum + vm.disks_cost,
       0,
     );
   }

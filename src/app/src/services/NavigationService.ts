@@ -46,7 +46,7 @@ export class NavigationService {
       },
       {
         id: 'Virtual_machine',
-        title: 'Les couts prédis',
+        title: 'Les coûts estimés',
         type: 'item',
         classes: 'nav-item',
         url: '/Virtual_machine',

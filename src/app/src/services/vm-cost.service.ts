@@ -26,8 +26,8 @@ export interface VmDto {
   state: string;
   private_ip: string | null;
   launch_date: string;
-  vm_monthly_cost: number;
-  volumes_cost: number;
+  vm_cost: number;
+  disks_cost: number;
   volumes: VolumeDto[];
 }
 
@@ -71,9 +71,9 @@ export interface VmData {
   instance_id: string;
   name: string;
   state: string;
-  vm_monthly_cost: number;
+  vm_cost: number;
   disk_count: number;
-  total_disk_cost: number;
+  disks_cost: number;
   disks: Disk[];
 }
 export interface VmApiResponse {
