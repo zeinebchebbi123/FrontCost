@@ -64,7 +64,7 @@ export class NavigationService {
     ];
 
     // Emit initial (empty or base) navigation
-    this.navigationSubject.next([...baseNavigation]); // ← FIX 1: pass value
+    this.navigationSubject.next([...baseNavigation]);
 
     // Load accounts and update navigation
     this.vmCostService.getAccounts().subscribe({

@@ -15,17 +15,31 @@
     <mat-card class="table-card shadow-xl">
       <mat-card-header class="card-header-modern">
 
-        <!-- Row 1: Title + Badge -->
+        <!-- Row 1: Title + Badge + AI Button -->
         <div class="flex items-center justify-between w-full">
           <div class="flex items-center gap-3">
             <div class="header-content">
               <h1 class="page-subtitle">Détails des volumes et ressources</h1>
             </div>
           </div>
-          <span class="volume-count-badge-modern">
-            <mat-icon class="badge-icon">dns</mat-icon>
-            {{ filteredCount }} / {{ volumes.length }} VMs
-          </span>
+
+          <div class="flex items-center gap-3">
+
+            <!-- ✦ Bouton Optimisation IA — navigue vers /ai-optimize/{accountId} -->
+            <button mat-button
+                    class="btn-primary"
+                    (click)="goToAiOptimize()"
+                    matTooltip="Analyser et optimiser les coûts de ce compte avec l'IA"
+                    matTooltipClass="white-tooltip">
+              <mat-icon>auto_awesome</mat-icon>
+              Optimisation IA
+            </button>
+
+            <span class="volume-count-badge-modern">
+              <mat-icon class="badge-icon">dns</mat-icon>
+              {{ filteredCount }} / {{ volumes.length }} VMs
+            </span>
+          </div>
         </div>
 
         <!-- Row 2: Filter Bar -->
@@ -165,6 +179,24 @@
                     {{ vol.encrypted ? 'lock' : 'lock_open' }}
                   </mat-icon>
                 </div>
+              </td>
+            </ng-container>
+
+            <!-- ✦ Actions column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="text-center">
+                <div class="header-cell-content justify-center">
+                  <mat-icon class="header-icon">tune</mat-icon>
+                  Actions
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let vol" class="text-center">
+                <button mat-icon-button
+                        color="primary"
+                        (click)="goToAiOptimize()"
+                        matTooltip="Optimisation IA de ce compte">
+                  <mat-icon>auto_awesome</mat-icon>
+                </button>
               </td>
             </ng-container>
 

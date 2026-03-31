@@ -263,3 +263,25 @@
     .filter-reset-btn { width: 100%; justify-content: center; }
   }
 }
+.btn-primary {
+
+  color: #fff !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 0 1.25rem !important;
+  height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: .375rem !important;
+  transition: background .2s ease !important;
+
+  &:hover {
+    background: #2563eb !important;
+  }
+
+  mat-icon {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+  }
+}

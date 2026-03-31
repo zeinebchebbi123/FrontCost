@@ -147,4 +147,8 @@ export class VmCostService {
     const url = `${this.baseUrl}/vms-with-disks?page=${page}&per_page=${perPage}`;
     return this.http.get<VmApiResponse>(url);
   }
+
+  getOptimizations(accountId: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/accounts/${accountId}/ai-optimize`);
+  }
 }

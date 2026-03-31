@@ -17,6 +17,7 @@ import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input';
 import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-account-details',
@@ -55,6 +56,7 @@ import { MatOption } from '@angular/material/core';
     MatInput,
     MatSelect,
     MatOption,
+    MatTooltip
   ]
 })
 export class AccountDetails implements OnInit {
@@ -148,18 +150,18 @@ export class AccountDetails implements OnInit {
 
   private applyFilters(): void {
     const search = this.searchText.trim().toLowerCase();
-    const state  = this.selectedState;
+    const state = this.selectedState;
 
-    const filtered = this.volumes.filter(vm => {
-      const matchName  = !search || (vm.name || '').toLowerCase().includes(search);
+    const filtered = this.volumes.filter((vm) => {
+      const matchName = !search || (vm.name || '').toLowerCase().includes(search);
       const matchState = state === 'all' || vm.state === state;
       return matchName && matchState;
     });
 
     this.dataSource.data = filtered;
     console.log(this.dataSource, 'this.dataSource');
-    this.filteredCount   = filtered.length;
-    this.totalItems      = filtered.length;
+    this.filteredCount = filtered.length;
+    this.totalItems = filtered.length;
 
     // Reset to page 1 after filter
     if (this.paginator) {
@@ -172,9 +174,9 @@ export class AccountDetails implements OnInit {
   // ── Data ───────────────────────────────────────────────────────────────────
 
   private applyData(data: VmDto[]): void {
-    this.volumes       = data;
+    this.volumes = data;
     this.filteredCount = data.length;
-    this.totalItems    = data.length;
+    this.totalItems = data.length;
 
     this.dataSource = new MatTableDataSource<VmDto>(data);
 
@@ -193,5 +195,9 @@ export class AccountDetails implements OnInit {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  goToAiOptimize(): void {
+    this.router.navigate(['/ai-optimize', this.accountId]);
   }
 }

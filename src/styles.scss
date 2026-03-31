@@ -63,3 +63,12 @@ File: style.css
     }
   }
 }
+
+.white-tooltip .mdc-tooltip__surface {
+  background-color: #fff !important;
+  color: #0f172a !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 6px !important;
+}

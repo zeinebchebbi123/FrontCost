@@ -30,6 +30,10 @@ const routes: Routes = [
         loadComponent: () => import('./src/app/vm-cost-table/vm-cost-table').then((c) => c.VmCostTable)
       },
       {
+        path: 'ai-optimize/:accountId',
+        loadComponent: () => import('./src/app/ai-optimize/ai-optimize').then((c) => c.AiOptimize)
+      },
+      {
         path: 'Virtual_machine',
         loadComponent: () => import('./src/app/cost-intelligence/cost-intelligence').then((c) => c.CostIntelligence)
       },

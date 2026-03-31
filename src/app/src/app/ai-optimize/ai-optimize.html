@@ -1,0 +1,398 @@
+<div class="report-container animate-fade-in">
+
+  <!-- ── Loading ──────────────────────────────────────────────────────────── -->
+  @if (loading()) {
+    <div class="loading-overlay">
+      <div class="loading-inner">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p class="loading-title">Analyse IA en cours…</p>
+        <p class="loading-sub">Entraînement Random Forest · Calcul des optimisations</p>
+      </div>
+    </div>
+  }
+
+  <!-- ── Error ─────────────────────────────────────────────────────────────── -->
+  @if (!loading() && error()) {
+    <div class="error-panel">
+      <mat-icon class="error-ico">error_outline</mat-icon>
+      <div>
+        <h3 class="error-title">Erreur de chargement</h3>
+        <p class="error-msg">{{ error() }}</p>
+      </div>
+      <button mat-stroked-button color="warn" (click)="refresh()">
+        <mat-icon>refresh</mat-icon> Réessayer
+      </button>
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  @if (!loading() && !error() && data(); as d) {
+
+    <!-- ── Report Header ─────────────────────────────────────────────────── -->
+    <div class="report-header">
+      <div class="report-header-left">
+        <button mat-icon-button (click)="goBack()" class="back-btn" matTooltip="Retour">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="report-identity">
+          <div class="report-label-row">
+            <mat-icon class="report-label-icon">auto_awesome</mat-icon>
+            <span class="report-label">Rapport d'Optimisation de cout intélligent </span>
+          </div>
+          <h1 class="report-account">{{ d.account_name }}</h1>
+          <p class="report-meta">
+            Modèle : <strong>{{ d.billing.forecast_model }}</strong>
+            &nbsp;·&nbsp; Généré le {{ today | date:'d MMMM yyyy' }}
+          </p>
+        </div>
+      </div>
+      <div class="report-header-actions">
+        <div class="score-badge" [ngClass]="scoreColor(d.ai_report.optimization_score.score)">
+          <span class="score-badge-num">{{ d.ai_report.optimization_score.score }}</span>
+          <span class="score-badge-max">/100</span>
+          <span class="score-badge-label">{{ d.ai_report.optimization_score.label }}</span>
+        </div>
+        <button mat-icon-button (click)="refresh()" matTooltip="Actualiser">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── KPI Strip ─────────────────────────────────────────────────────── -->
+    <div class="kpi-strip">
+
+      <div class="kpi-item">
+        <p class="kpi-label">Dernier réel</p>
+        <p class="kpi-value">{{ d.billing.last_actual_cost | number:'1.0-0' }} €</p>
+        <p class="kpi-sub">{{ d.billing.last_actual_month }}</p>
+      </div>
+
+      <div class="kpi-divider"></div>
+
+      <div class="kpi-item">
+        <p class="kpi-label">Prévision prochaine</p>
+        <p class="kpi-value">{{ d.billing.next_month_forecast | number:'1.0-0' }} €</p>
+        <p class="kpi-sub" [ngClass]="momClass(d.billing.mom_change_pct)">
+          <mat-icon class="kpi-trend-icon">{{ momIcon(d.billing.mom_change_pct) }}</mat-icon>
+          {{ d.billing.mom_change_pct > 0 ? '+' : '' }}{{ d.billing.mom_change_pct | number:'1.1-1' }}% vs mois préc.
+        </p>
+      </div>
+
+      <div class="kpi-divider"></div>
+
+      <div class="kpi-item kpi-item--saving">
+        <p class="kpi-label">Économies ML</p>
+        <p class="kpi-value saving">{{ d.ml_savings.total_monthly | number:'1.0-0' }} €<span class="kpi-unit">/mois</span></p>
+        <p class="kpi-sub saving-sub">{{ d.ml_savings.total_annual | number:'1.0-0' }} €/an</p>
+      </div>
+
+      <div class="kpi-divider"></div>
+
+      <div class="kpi-item kpi-item--saving">
+        <p class="kpi-label">Économies règles</p>
+        <p class="kpi-value saving">{{ d.rule_based_optimizer.total_monthly_saving | number:'1.0-0' }} €<span class="kpi-unit">/mois</span></p>
+        <p class="kpi-sub saving-sub">{{ d.rule_based_optimizer.total_annual_saving | number:'1.0-0' }} €/an</p>
+      </div>
+
+      <div class="kpi-divider"></div>
+
+      <div class="kpi-item">
+        <p class="kpi-label">Ressources signalées</p>
+        <p class="kpi-value">{{ d.ml_optimizer.ec2_flagged + d.ml_optimizer.ebs_flagged }}</p>
+        <p class="kpi-sub">{{ d.ml_optimizer.ec2_flagged }} EC2 · {{ d.ml_optimizer.ebs_flagged }} EBS</p>
+      </div>
+
+    </div>
+
+    <!-- ── Section 1 : Synthèse ──────────────────────────────────────────── -->
+    <div class="report-section-header">
+      <span class="section-number">01</span>
+      <span class="section-title">Synthèse Exécutive</span>
+    </div>
+
+    <div class="two-col-layout">
+
+      <!-- Left column -->
+      <div class="col-main">
+
+        <div class="report-card">
+          <div class="rc-header">
+            <mat-icon class="rc-icon">summarize</mat-icon>
+            <h3 class="rc-title">Résumé</h3>
+          </div>
+          <p class="rc-body">{{ d.ai_report.executive_summary }}</p>
+        </div>
+
+        <div class="report-card">
+          <div class="rc-header">
+            <mat-icon class="rc-icon">trending_up</mat-icon>
+            <h3 class="rc-title">Tendance des coûts</h3>
+          </div>
+          <p class="rc-body">{{ d.ai_report.cost_trend_analysis }}</p>
+        </div>
+
+        <div class="report-card">
+          <div class="rc-header">
+            <mat-icon class="rc-icon">show_chart</mat-icon>
+            <h3 class="rc-title">Interprétation de la prévision</h3>
+          </div>
+          <p class="rc-body">{{ d.ai_report.forecast_interpretation }}</p>
+        </div>
+
+        <div class="report-card card-consensus">
+          <div class="rc-header">
+            <mat-icon class="rc-icon">handshake</mat-icon>
+            <h3 class="rc-title">Consensus ML vs Règles</h3>
+          </div>
+          <p class="rc-body italic">{{ d.ai_report.ml_vs_rules_consensus }}</p>
+        </div>
+
+      </div>
+
+      <!-- Right column -->
+      <div class="col-side">
+
+        <!-- Score -->
+        <div class="report-card card-score" [ngClass]="scoreColor(d.ai_report.optimization_score.score)">
+          <div class="score-circle-lg" [ngClass]="scoreColor(d.ai_report.optimization_score.score)">
+            {{ d.ai_report.optimization_score.score }}
+          </div>
+          <p class="score-side-label" [ngClass]="scoreColor(d.ai_report.optimization_score.score)">
+            {{ d.ai_report.optimization_score.label }}
+          </p>
+          <p class="score-side-rationale">{{ d.ai_report.optimization_score.rationale }}</p>
+        </div>
+
+        <!-- Risks -->
+        <div class="report-card">
+          <div class="rc-header">
+            <mat-icon class="rc-icon warn-ico">warning_amber</mat-icon>
+            <h3 class="rc-title">Évaluation des risques</h3>
+          </div>
+          <div class="risk-block">
+            <div class="risk-row">
+              <mat-icon class="risk-dot red">fiber_manual_record</mat-icon>
+              <p class="risk-text">{{ d.ai_report.risk_assessment.do_nothing_impact }}</p>
+            </div>
+            <div class="risk-row">
+              <mat-icon class="risk-dot orange">fiber_manual_record</mat-icon>
+              <p class="risk-text">{{ d.ai_report.risk_assessment.main_risk }}</p>
+            </div>
+            @if (d.ai_report.risk_assessment.encryption_gap) {
+              <div class="risk-row">
+                <mat-icon class="risk-dot red">lock_open</mat-icon>
+                <p class="risk-text">{{ d.ai_report.risk_assessment.encryption_gap }}</p>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Quick wins -->
+        <div class="report-card">
+          <div class="rc-header">
+            <mat-icon class="rc-icon bolt-ico">bolt</mat-icon>
+            <h3 class="rc-title">Actions rapides <span class="rc-tag">≤ 15 min</span></h3>
+          </div>
+          @for (qw of d.ai_report.quick_wins; track qw.action) {
+            <div class="qw-row">
+              <div class="qw-bullet"></div>
+              <div class="qw-body">
+                <p class="qw-action">{{ qw.action }}</p>
+                <span class="qw-saving">{{ qw.saving_eur_monthly | number:'1.2-2' }} €/mois</span>
+              </div>
+            </div>
+          }
+          @if (d.ai_report.quick_wins.length === 0) {
+            <p class="empty-state">Aucune action rapide identifiée.</p>
+          }
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Section 2 : Top 5 Actions ─────────────────────────────────────── -->
+    <div class="report-section-header">
+      <span class="section-number">02</span>
+      <span class="section-title">Top 5 Actions Recommandées</span>
+      <span class="section-caption">Triées par économies décroissantes</span>
+    </div>
+
+    <div class="actions-list">
+      @for (action of d.ai_report.top_5_actions; track action.rank) {
+        <div class="action-card">
+          <div class="action-rank-col">
+            <span class="action-rank">#{{ action.rank }}</span>
+          </div>
+          <mat-icon class="action-type-icon" [ngClass]="actionClass(action.action)">
+            {{ actionIcon(action.action) }}
+          </mat-icon>
+          <div class="action-body">
+            <p class="action-title">{{ action.action }}</p>
+            <p class="action-detail">{{ action.detail }}</p>
+            <div class="action-tags">
+              <span class="atag atag-type">{{ action.resource_type }}</span>
+              <span class="atag atag-effort">Effort : {{ action.effort }}</span>
+              <span class="atag atag-time">{{ action.time_to_implement }}</span>
+              <span class="atag" [ngClass]="riskClass(action.risk)">Risque : {{ action.risk }}</span>
+            </div>
+          </div>
+          <div class="action-savings-col">
+            <p class="as-monthly">{{ action.monthly_saving_eur | number:'1.0-0' }} €<span class="as-unit">/mois</span></p>
+            <p class="as-annual">{{ action.annual_saving_eur | number:'1.0-0' }} €/an</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Section 3 : Règles Métier ─────────────────────────────────────── -->
+    <div class="report-section-header">
+      <span class="section-number">03</span>
+      <span class="section-title">Recommandations Règles Métier</span>
+      <span class="section-caption">{{ d.rule_based_optimizer.total_monthly_saving | number:'1.0-0' }} €/mois d'économies identifiées</span>
+    </div>
+
+    <div class="recs-grid">
+      @for (rec of d.rule_based_optimizer.recommendations; track rec.id) {
+        <div class="rec-card">
+          <div class="rec-card-top">
+            <span class="rec-priority" [ngClass]="priorityClass(rec.priorite)">{{ rec.priorite }}</span>
+            <div class="rec-amounts">
+              <span class="rec-monthly">{{ rec.economie_mensuelle | number:'1.0-0' }} €/mois</span>
+              <span class="rec-annual">{{ rec.economie_annuelle | number:'1.0-0' }} €/an</span>
+            </div>
+          </div>
+          <h4 class="rec-title">{{ rec.titre }}</h4>
+          <p class="rec-desc">{{ rec.description }}</p>
+          <div class="rec-steps">
+            @for (step of rec.etapes; track step; let i = $index) {
+              <div class="step-row">
+                <span class="step-num">{{ i + 1 }}</span>
+                <span class="step-text">{{ step }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Section 4 : Scoring ML ────────────────────────────────────────── -->
+    <div class="report-section-header">
+      <span class="section-number">04</span>
+      <span class="section-title">Scoring ML par Ressource</span>
+      <span class="section-caption">Random Forest · {{ d.ml_optimizer.ec2_flagged }} EC2 + {{ d.ml_optimizer.ebs_flagged }} EBS · top 20</span>
+    </div>
+
+    <div class="ml-table-card">
+      <div class="table-scroll">
+        <table mat-table [dataSource]="topMlRecs" class="ml-table">
+
+          <ng-container matColumnDef="resource_type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="type-badge" [class.type-ec2]="r.resource_type === 'EC2'"
+                    [class.type-ebs]="r.resource_type === 'EBS'">
+                {{ r.resource_type }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Ressource</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="resource-name">{{ r.name || r.volume_id || r.instance_id }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="action-chip" [ngClass]="actionClass(r.action)">
+                <mat-icon class="chip-icon">{{ actionIcon(r.action) }}</mat-icon>
+                {{ r.action }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="monthly_cost">
+            <th mat-header-cell *matHeaderCellDef>Coût/mois</th>
+            <td mat-cell *matCellDef="let r" class="num-cell">{{ r.monthly_cost | number:'1.2-2' }} €</td>
+          </ng-container>
+
+          <ng-container matColumnDef="confidence">
+            <th mat-header-cell *matHeaderCellDef>Confiance</th>
+            <td mat-cell *matCellDef="let r">
+              <div class="conf-wrap">
+                <div class="conf-bg">
+                  <div class="conf-fill"
+                       [style.width.%]="confidenceBar(r.confidence)"
+                       [class.conf-high]="r.confidence >= 0.8"
+                       [class.conf-med]="r.confidence >= 0.6 && r.confidence < 0.8"
+                       [class.conf-low]="r.confidence < 0.6">
+                  </div>
+                </div>
+                <span class="conf-pct">{{ confidenceBar(r.confidence) }}%</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="monthly_saving">
+            <th mat-header-cell *matHeaderCellDef>Économie/mois</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="saving-chip">{{ r.monthly_saving | number:'1.2-2' }} €</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="rationale">
+            <th mat-header-cell *matHeaderCellDef>Justification</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="rationale-text">{{ r.rationale }}</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="mlTableColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: mlTableColumns;"></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Section 5 : Prévisions ────────────────────────────────────────── -->
+    <div class="report-section-header">
+      <span class="section-number">05</span>
+      <span class="section-title">Prévisions — {{ d.billing.forecast_model }}</span>
+      <span class="section-caption">3 prochains mois</span>
+    </div>
+
+    <div class="forecast-row">
+      @for (f of d.forecast; track f.month) {
+        <div class="forecast-card">
+          <p class="fc-month">{{ f.month_label }}</p>
+          <p class="fc-value">{{ f.predicted | number:'1.0-0' }} €</p>
+          <p class="fc-range">{{ f.lower | number:'1.0-0' }} – {{ f.upper | number:'1.0-0' }} €</p>
+          <p class="fc-model">{{ f.model }}</p>
+        </div>
+      }
+    </div>
+
+    <!-- ── Warnings ───────────────────────────────────────────────────────── -->
+    @if (allWarnings.length > 0) {
+      <div class="warnings-banner">
+        <div class="wb-icon-col">
+          <mat-icon>warning</mat-icon>
+        </div>
+        <div class="wb-content">
+          <p class="wb-title">Avertissements pipeline</p>
+          @for (w of allWarnings; track w) {
+            <p class="wb-item">{{ w }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Report footer -->
+    <div class="report-footer">
+      <mat-icon>auto_awesome</mat-icon>
+      Rapport généré automatiquement par le pipeline IA · {{ d.account_name }}
+    </div>
+
+  } <!-- end @if data -->
+</div>
