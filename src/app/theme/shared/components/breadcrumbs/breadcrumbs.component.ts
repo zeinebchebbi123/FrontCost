@@ -47,7 +47,7 @@ export class BreadcrumbComponent {
         const activeLink = router.url;
         const breadcrumbList = this.filterNavigation(this.navigations, activeLink);
         this.navigationList = breadcrumbList.splice(-2);
-        this.titleService.setTitle(' Coût des services AWS');
+        this.titleService.setTitle('Coût des services AWS');
       }
     });
   }

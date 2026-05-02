@@ -10,31 +10,156 @@
     </mat-card>
   }
 
-  <!-- Volumes Table -->
+  <!-- ══════════════════════════════════════════════════════════
+       MONTHLY COST SUMMARY CARDS
+  ══════════════════════════════════════════════════════════ -->
+  @if (!loading) {
+    <div class="cost-summary-section">
+
+      <!-- Skeleton -->
+      @if (costsLoading) {
+        <div class="costs-skeleton">
+          @for (i of [1,2,3,4,5,6]; track i) {
+            <div class="skeleton-card"></div>
+          }
+        </div>
+      }
+
+      <!-- Cost cards -->
+      @if (!costsLoading && monthlyCosts) {
+        <div class="cost-cards-grid">
+
+          <!-- Total ce mois -->
+          <div class="cost-card cost-card--primary">
+            <span class="cost-card__label">Total ce mois</span>
+            <span class="cost-card__value">
+              {{ monthlyCosts.current_month?.total_cost | currency:'EUR':'symbol':'1.0-0' }}
+            </span>
+            <span class="cost-card__sub">{{ monthlyCosts.current_month?.label }}</span>
+            <span class="trend-badge"
+                  [class.trend-badge--up]="monthlyCosts.variation?.trend === 'up'"
+                  [class.trend-badge--down]="monthlyCosts.variation?.trend === 'down'"
+                  [class.trend-badge--neutral]="monthlyCosts.variation?.trend === 'stable'
+                                                || monthlyCosts.variation?.trend === 'unknown'">
+              {{ trendArrow }}
+              @if (variationPct !== null) {
+                {{ trendSign }}{{ variationPct | number:'1.1-1' }}%
+              } @else {
+                N/A
+              }
+            </span>
+          </div>
+
+          <!-- Mois précédent -->
+          <div class="cost-card">
+            <span class="cost-card__label">
+              Mois précédent
+              @if (monthlyCosts.previous_month?.is_estimated) {
+                <span class="estimated-pill">Estimé</span>
+              }
+            </span>
+            <span class="cost-card__value">
+              @if (monthlyCosts.previous_month?.total_cost !== null) {
+                {{ monthlyCosts.previous_month!.total_cost | currency:'EUR':'symbol':'1.0-0' }}
+              } @else {
+                <span class="no-data">—</span>
+              }
+            </span>
+            <span class="cost-card__sub">{{ monthlyCosts.previous_month?.label }}</span>
+            @if (monthlyCosts.previous_month?.note) {
+              <span class="cost-card__note">{{ monthlyCosts.previous_month!.note }}</span>
+            }
+          </div>
+
+          <!-- Coût EC2 -->
+          <div class="cost-card">
+            <span class="cost-card__label">Coût EC2</span>
+            <span class="cost-card__value">
+              {{ monthlyCosts.current_month?.vm_cost | currency:'EUR':'symbol':'1.0-0' }}
+            </span>
+            <span class="cost-card__sub">
+              {{ monthlyCosts.current_month?.vm_count | number }} instances
+              · {{ ec2Pct }}% du total
+            </span>
+          </div>
+
+          <!-- Coût EBS -->
+          <div class="cost-card">
+            <span class="cost-card__label">Coût EBS</span>
+            <span class="cost-card__value">
+              {{ monthlyCosts.current_month?.disks_cost | currency:'EUR':'symbol':'1.0-0' }}
+            </span>
+            <span class="cost-card__sub">
+              {{ monthlyCosts.current_month?.disk_count | number }} volumes
+              · {{ ebsPct }}% du total
+            </span>
+          </div>
+
+          <!-- Delta vs mois précédent -->
+          <div class="cost-card"
+               [class.cost-card--danger]="monthlyCosts.variation?.trend === 'up'"
+               [class.cost-card--success]="monthlyCosts.variation?.trend === 'down'">
+            <span class="cost-card__label">Variation mensuelle</span>
+            <span class="cost-card__value"
+                  [class.value--danger]="monthlyCosts.variation?.trend === 'up'"
+                  [class.value--success]="monthlyCosts.variation?.trend === 'down'">
+              @if (monthlyCosts.variation?.trend !== 'unknown') {
+                {{ trendSign }}{{ monthlyCosts.variation?.delta | currency:'EUR':'symbol':'1.0-0' }}
+              } @else {
+                <span class="no-data">—</span>
+              }
+            </span>
+            <span class="cost-card__sub">
+              vs {{ monthlyCosts.previous_month?.label }}
+            </span>
+          </div>
+
+          <!-- Snapshot -->
+          <div class="cost-card">
+            <span class="cost-card__label">Dernière mise à jour</span>
+            <span class="cost-card__value cost-card__value--small">
+              {{ monthlyCosts.current_month?.snapshot_date || '—' }}
+            </span>
+            <span class="cost-card__sub">Date du snapshot</span>
+          </div>
+
+        </div>
+      }
+
+      <!-- Error state -->
+      @if (!costsLoading && costsError) {
+        <div class="costs-error">
+          <mat-icon>warning_amber</mat-icon>
+          <span>Impossible de charger les coûts mensuels</span>
+        </div>
+      }
+
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════
+       VOLUMES TABLE
+  ══════════════════════════════════════════════════════════ -->
   @if (!loading && volumes.length > 0) {
     <mat-card class="table-card shadow-xl">
       <mat-card-header class="card-header-modern">
 
-        <!-- Row 1: Title + Badge + AI Button -->
+        <!-- Row 1: Title + Actions -->
         <div class="flex items-center justify-between w-full">
           <div class="flex items-center gap-3">
-            <div class="header-content">
-              <h1 class="page-subtitle">Détails des volumes et ressources</h1>
-            </div>
+            <h1 class="page-subtitle">Détails des volumes et ressources</h1>
           </div>
 
           <div class="flex items-center gap-3">
-
-            <!-- ✦ Bouton Optimisation IA — navigue vers /ai-optimize/{accountId} -->
             <button mat-button
                     class="btn-primary"
                     (click)="goToAiOptimize()"
                     matTooltip="Analyser et optimiser les coûts de ce compte avec l'IA"
                     matTooltipClass="white-tooltip">
               <mat-icon>auto_awesome</mat-icon>
-              Optimisation IA
+              Rapport d'optimisation
             </button>
-
+<br>
             <span class="volume-count-badge-modern">
               <mat-icon class="badge-icon">dns</mat-icon>
               {{ filteredCount }} / {{ volumes.length }} VMs
@@ -43,9 +168,8 @@
         </div>
 
         <!-- Row 2: Filter Bar -->
-        <div class="filter-bar">
+        <div class="filter-sort-bar">
 
-          <!-- Search by name -->
           <mat-form-field appearance="outline" class="filter-search">
             <mat-label>Rechercher une VM</mat-label>
             <input matInput
@@ -55,10 +179,10 @@
             <mat-icon matSuffix>search</mat-icon>
           </mat-form-field>
 
-          <!-- State filter -->
           <mat-form-field appearance="outline" class="filter-state">
             <mat-label>Statut</mat-label>
-            <mat-select [value]="selectedState" (selectionChange)="onStateChange($event.value)">
+            <mat-select [value]="selectedState"
+                        (selectionChange)="onStateChange($event.value)">
               <mat-option value="all">Tous</mat-option>
               <mat-option value="running">En cours d'exécution</mat-option>
               <mat-option value="stopped">Arrêté</mat-option>
@@ -66,16 +190,35 @@
             </mat-select>
           </mat-form-field>
 
-          <!-- Reset -->
           @if (searchText || selectedState !== 'all') {
-            <button mat-stroked-button class="filter-reset-btn" (click)="resetFilters()">
+            <button mat-stroked-button
+                    class="filter-reset-btn"
+                    (click)="resetFilters()">
               <mat-icon>filter_alt_off</mat-icon>
               Réinitialiser
             </button>
           }
 
-        </div>
+          <mat-form-field appearance="outline" class="filter-sort">
+            <mat-label>Trier par</mat-label>
+            <mat-select [value]="sortField"
+                        (selectionChange)="onSortFieldChange($event.value)">
+              <mat-option value="name">Nom</mat-option>
+              <mat-option value="vm_cost">Coût VM</mat-option>
+              <mat-option value="disks_cost">Coût disques</mat-option>
+              <mat-option value="disk_count">Nb disques</mat-option>
+              <mat-option value="state">Statut</mat-option>
+            </mat-select>
+          </mat-form-field>
 
+          <button mat-icon-button
+                  class="sort-dir-btn"
+                  (click)="toggleSortDir()"
+                  [matTooltip]="sortAsc ? 'Croissant' : 'Décroissant'">
+            <mat-icon>{{ sortAsc ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+          </button>
+
+        </div>
       </mat-card-header>
 
       <mat-card-content class="!p-0">
@@ -91,9 +234,12 @@
                 </div>
               </th>
               <td mat-cell *matCellDef="let vol">
-                <div class="cell-with-icon">
-                  <mat-icon class="cell-icon">computer</mat-icon>
-                  <span class="font-semibold text-gray-900">{{ vol.name || 'N/A' }}</span>
+                <div class="vm-name-cell">
+                  <span class="vm-name">{{ vol.name || vol.instance_id }}</span>
+                  <span class="vm-id">{{ vol.instance_id }}</span>
+                  @if (vol.private_ip) {
+                    <span class="vm-ip">{{ vol.private_ip }}</span>
+                  }
                 </div>
               </td>
             </ng-container>
@@ -103,7 +249,7 @@
               <th mat-header-cell *matHeaderCellDef>
                 <div class="header-cell-content">
                   <mat-icon class="header-icon">power_settings_new</mat-icon>
-                  Status
+                  Statut
                 </div>
               </th>
               <td mat-cell *matCellDef="let vol">
@@ -127,7 +273,7 @@
               </th>
               <td mat-cell *matCellDef="let vol">
                 <span class="cost-badge cost-vm">
-                  ${{ vol.vm_cost | number:'1.2-2' }}
+                  {{ vol.vm_cost | currency:'EUR':'symbol':'1.2-2' }}
                 </span>
               </td>
             </ng-container>
@@ -158,7 +304,7 @@
               </th>
               <td mat-cell *matCellDef="let vol">
                 <span class="cost-badge cost-disk">
-                  ${{ vol.disks_cost | number:'1.2-2' }}
+                  {{ vol.disks_cost | currency:'EUR':'symbol':'1.2-2' }}
                 </span>
               </td>
             </ng-container>
@@ -182,40 +328,23 @@
               </td>
             </ng-container>
 
-            <!-- ✦ Actions column -->
-            <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef class="text-center">
-                <div class="header-cell-content justify-center">
-                  <mat-icon class="header-icon">tune</mat-icon>
-                  Actions
-                </div>
-              </th>
-              <td mat-cell *matCellDef="let vol" class="text-center">
-                <button mat-icon-button
-                        color="primary"
-                        (click)="goToAiOptimize()"
-                        matTooltip="Optimisation IA de ce compte">
-                  <mat-icon>auto_awesome</mat-icon>
-                </button>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns" class="header-row-modern"></tr>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"
+                class="header-row-modern"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns;"
                 class="data-row-modern hover:bg-blue-50 transition-all"></tr>
 
-            <!-- No results row -->
             <tr class="mat-row" *matNoDataRow>
-              <td class="mat-cell no-results-cell" [attr.colspan]="displayedColumns.length">
+              <td class="mat-cell no-results-cell"
+                  [attr.colspan]="displayedColumns.length">
                 <div class="no-results-content">
                   <mat-icon>search_off</mat-icon>
                   <span>Aucun résultat pour "{{ searchText }}"</span>
                 </div>
               </td>
             </tr>
+
           </table>
 
-          <!-- Paginator -->
           <div class="paginator-wrapper-modern">
             <mat-paginator
               #paginator
@@ -224,6 +353,7 @@
               [pageSizeOptions]="[5, 10, 25, 50]"
               [pageIndex]="currentPage - 1"
               [showFirstLastButtons]="true"
+              (page)="onPageChange($event)"
               class="custom-paginator">
             </mat-paginator>
           </div>
@@ -240,7 +370,9 @@
           <mat-icon class="empty-icon">cloud_off</mat-icon>
         </div>
         <h3 class="empty-title-modern">Aucun Volume Trouvé</h3>
-        <p class="empty-subtitle-modern">Cette souscription n'a pas encore de volumes configurés.</p>
+        <p class="empty-subtitle-modern">
+          Cette souscription n'a pas encore de volumes configurés.
+        </p>
         <button mat-raised-button color="primary" (click)="goBack()" class="mt-6">
           <mat-icon>arrow_back</mat-icon>
           Retour aux Comptes
@@ -248,4 +380,5 @@
       </mat-card-content>
     </mat-card>
   }
+
 </div>

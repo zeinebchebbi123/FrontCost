@@ -14,12 +14,7 @@
 
     <header class="ci-header">
       <div class="header-left">
-        <div class="status-row">
-          <span class="pulse-dot"></span>
-          <span class="live-label">En direct</span>
-          <span class="divider">·</span>
-          <span class="account-label">AWS Cost Intelligence</span>
-        </div>
+
         <h1 class="header-title">Optimisation des <span>Coûts AWS</span></h1>
       </div>
       <div class="header-savings-pill">
@@ -31,6 +26,7 @@
 
     <nav class="ci-tabs">
       @for (t of tabs; track t.id) {
+
         <button [class.active]="activeTab === t.id" (click)="activeTab = $any(t.id)">
           {{ t.label }}
         </button>
@@ -40,6 +36,7 @@
     <div class="ci-body">
 
       <!-- ══ VUE D'ENSEMBLE ══════════════════════════════════════════════════ -->
+
       @if (activeTab === 'overview') {
         <section class="tab-content">
 
@@ -155,7 +152,7 @@
           <!-- FIX: CI chart now built independently with full history + forecast -->
           <div class="chart-card">
             <div class="chart-label" style="margin-bottom:16px">
-              Chronologie complète — Réel + Intervalles de confiance
+              Chronologie complète  Réel + Intervalles de confiance
             </div>
             <div class="chart-wrap h340">
               <canvas baseChart [data]="ciChartData" [options]="ciChartOptions" type="line"></canvas>
@@ -308,7 +305,6 @@
                   </div>
                 </div>
 
-                <!-- FIX: steps use <p> not <code> — no terminal styling -->
                 @if (isExpanded(r.titre)) {
                   <div class="rec-steps">
                     <div class="steps-label">Étapes de remédiation</div>

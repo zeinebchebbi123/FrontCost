@@ -1,14 +1,7 @@
-/* You can add global styles to this file, and also import other style files */
-/**======================================================================
-=========================================================================
-Template Name: berry - Most Complete Angular Admin Template
-Author: CodedThemes
-Support: https://codedthemes.support-hub.io/
-File: style.css
-=========================================================================
-=================================================================================== */
+/* MUST be first */
+@use '@angular/material' as mat;
 
-// main framework
+/* Then imports */
 @import 'node_modules/bootstrap/scss/functions';
 @import 'node_modules/bootstrap/scss/variables';
 @import 'node_modules/bootstrap/scss/variables-dark';
@@ -24,51 +17,20 @@ File: style.css
 
 @import 'scss/themes/generic.scss';
 @import 'scss/themes/general.scss';
-
-// Layouts
 @import 'scss/themes/layouts/layouts';
-
-// Components
 @import 'scss/themes/components/components';
-
-// pages
 @import 'scss/themes/pages/page.scss';
-
 @import 'scss/themes/customizer';
 @import 'scss/style-preset.scss';
 
-// fonts
-@import url('scss/fonts/berry/berry-icons.css'); /** custom font icons - berry **/
+/* fonts */
+@import url('scss/fonts/berry/berry-icons.css');
 @import 'scss/fonts/tabler-icons.min.css';
 @import 'scss/fonts/phosphor/duotone/style.css';
-// Angular Material Select Panel - force white background
-.cdk-overlay-container {
-  .mat-mdc-select-panel,
-  .mdc-menu-surface {
-    background-color: #ffffff !important;
-    --mdc-menu-container-color: #ffffff;
-  }
 
-  .mat-mdc-option {
-    background-color: #ffffff !important;
-
-    &:hover,
-    &:focus,
-    &.mat-mdc-option-active {
-      background-color: #f5f5f5 !important;
-    }
-
-    &.mdc-list-item--selected {
-      background-color: #f0f0f0 !important;
-    }
-  }
-}
-
-.white-tooltip .mdc-tooltip__surface {
-  background-color: #fff !important;
-  color: #0f172a !important;
-  font-size: 0.8125rem !important;
-  font-weight: 500 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-  border-radius: 6px !important;
+/* Material token override (now valid because @use is on top) */
+:root {
+  @include mat.select-overrides((
+    panel-background-color: #ffffff,
+  ));
 }

@@ -1,0 +1,188 @@
+/* src/app/components/bu-view/bu-view.component.css */
+
+/* ── BU Card Grid ───────────────────────────────────────────── */
+
+.bu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.bu-card {
+  background: var(--card, #141a2a);
+  border: 1px solid var(--border, #1c2438);
+  border-radius: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.15s;
+}
+
+.bu-card:hover {
+  border-color: color-mix(in srgb, var(--accent, #00e5ff) 40%, transparent);
+}
+
+.bu-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.bu-name {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary, #e2e8f0);
+}
+
+.bu-sub {
+  font-size: 11px;
+  color: var(--text-sec, #8892a8);
+  margin-top: 2px;
+}
+
+.bu-count {
+  font-size: 18px;
+  font-weight: 800;
+  font-family: 'Space Mono', monospace;
+}
+
+.bu-cost {
+  margin-top: 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cyan, #00e5ff);
+}
+
+.bu-bar-track {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border, #1c2438);
+  overflow: hidden;
+}
+
+.bu-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.bu-pct {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-mut, #505b72);
+}
+
+/* ── Stacked chart section ──────────────────────────────────── */
+
+.chart-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--card, #141a2a);
+  border: 1px solid var(--border, #1c2438);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chart-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-mut, #505b72);
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-sec, #8892a8);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-dot.running { background: #22c55e; }
+.legend-dot.stopped { background: #505b72; }
+
+/* ── Stacked bar rows ───────────────────────────────────────── */
+
+.bu-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bu-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 72px;
+  align-items: center;
+  gap: 10px;
+}
+
+.bu-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bu-meta .bu-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.bu-meta .bu-cost {
+  margin-top: 1px;
+  font-size: 11px;
+  font-family: inherit;
+  font-weight: 400;
+  color: var(--text-sec, #8892a8);
+}
+
+.bu-track {
+  height: 10px;
+  background: var(--border, #1c2438);
+  border-radius: 999px;
+  display: flex;
+  overflow: hidden;
+}
+
+.bu-segment {
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.bu-segment.seg-running {
+  background: #22c55e;
+  border-radius: 999px 0 0 999px;
+}
+
+.bu-segment.seg-stopped {
+  background: #505b72;
+  border-radius: 0 999px 999px 0;
+}
+
+.bu-counts {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  justify-content: flex-end;
+}
+
+.count-running { color: #22c55e; font-weight: 500; }
+.count-sep     { color: var(--text-mut, #505b72); }
+.count-total   { color: var(--text-sec, #8892a8); }

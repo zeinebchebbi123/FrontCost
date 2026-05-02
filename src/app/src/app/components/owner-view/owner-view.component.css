@@ -1,0 +1,210 @@
+/* src/app/components/agence-view/agence-view.component.css */
+/* These styles are reused by all view components */
+
+/* ── Search ── */
+.search-input {
+  background: var(--card, #141a2a);
+  border: 1px solid var(--border, #1c2438);
+  border-radius: 10px;
+  padding: 9px 14px;
+  color: var(--text, #e8edf5);
+  font-size: 13px;
+  font-family: inherit;
+  width: 100%;
+  max-width: 340px;
+  outline: none;
+  margin-bottom: 16px;
+}
+.search-input::placeholder { color: var(--text-mut, #505b72); }
+.search-input:focus { border-color: var(--cyan, #00e5ff); }
+
+/* ── CSS Bar Chart ── */
+.chart-section {
+  background: var(--card, #141a2a);
+  border: 1px solid var(--border, #1c2438);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.chart-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-mut, #505b72);
+  margin-bottom: 12px;
+}
+.bar-chart { display: flex; flex-direction: column; gap: 6px; }
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.bar-row:hover { opacity: 0.85; }
+.bar-label {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 100px;
+  text-align: right;
+  color: var(--text-sec, #8892a8);
+}
+.bar-track {
+  flex: 1;
+  height: 18px;
+  background: var(--border, #1c2438);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.bar-value {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'Space Mono', monospace;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ── Table ── */
+.table-container {
+  background: var(--card, #141a2a);
+  border: 1px solid var(--border, #1c2438);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table thead th {
+  padding: 9px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-mut, #505b72);
+  border-bottom: 1px solid var(--border, #1c2438);
+  white-space: nowrap;
+}
+.data-table th.sortable { cursor: pointer; user-select: none; }
+.data-table th.sortable:hover { color: var(--cyan, #00e5ff); }
+.sort-icon { font-size: 9px; opacity: 0.3; margin-left: 3px; }
+.sort-icon.active { opacity: 1; color: var(--cyan, #00e5ff); }
+
+.table-row { border-bottom: 1px solid var(--border, #1c2438); transition: background 0.12s; }
+.table-row:hover { background: var(--card-hover, #1a2240); }
+.table-row.clickable { cursor: pointer; }
+.table-row td { padding: 10px 12px; }
+
+.align-right { text-align: right; }
+.mono { font-family: 'Space Mono', monospace; font-size: 12px; }
+.bold { font-weight: 700; }
+.cyan { color: var(--cyan, #00e5ff); }
+.dim { color: var(--text-sec, #8892a8); }
+
+/* ── Cell styles ── */
+.cell-agence { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.color-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+}
+.cell-name { font-weight: 600; font-size: 13px; }
+.cell-id { font-size: 11px; color: var(--text-mut, #505b72); font-family: 'Space Mono', monospace; }
+
+/* ── Percentage bar ── */
+.pct-bar-wrapper { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.pct-bar-track { width: 50px; height: 4px; border-radius: 2px; background: var(--border, #1c2438); overflow: hidden; }
+.pct-bar-fill { height: 100%; border-radius: 2px; }
+.pct-label { font-size: 10px; color: var(--text-sec, #8892a8); font-family: 'Space Mono', monospace; min-width: 32px; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.03em;
+}
+.badge-amber { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+.badge-purple { background: rgba(167, 139, 250, 0.1); color: #a78bfa; }
+
+/* ── State badge ── */
+.state-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.state-badge.running { color: var(--green, #34d399); }
+.state-badge.stopped { color: var(--red, #f43f5e); }
+.state-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* ── Detail view ── */
+.back-btn {
+  background: none;
+  border: 1px solid var(--border, #1c2438);
+  color: var(--text-sec, #8892a8);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  margin-bottom: 14px;
+}
+.back-btn:hover { border-color: var(--cyan, #00e5ff); color: var(--cyan, #00e5ff); }
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.detail-title { margin: 0; font-size: 20px; font-weight: 800; }
+.detail-sub { margin: 3px 0 0; font-size: 12px; color: var(--text-sec, #8892a8); }
+.detail-cost {
+  font-size: 24px;
+  font-weight: 800;
+  font-family: 'Space Mono', monospace;
+  color: var(--cyan, #00e5ff);
+}
+
+.empty-state {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-mut, #505b72);
+}
+
+/* ── Owner-specific styles ── */
+.view-desc { font-size: 12px; color: var(--text-sec, #8892a8); margin-bottom: 12px; }
+.cell-owner { font-weight: 700; font-size: 13px; }
+.expand-icon { color: var(--cyan, #00e5ff); font-size: 9px; margin-right: 6px; }
+.table-row.expanded { background: var(--cyan-dim, rgba(0,229,255,0.08)); border-bottom-color: var(--cyan-med, rgba(0,229,255,0.2)); }
+.detail-row td { padding: 14px 18px; background: var(--surface, #0f1420); border-bottom: 1px solid var(--border, #1c2438); }
+.owner-detail-panel { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.owner-summary { flex: 1; min-width: 240px; }
+.owner-summary p { font-size: 13px; line-height: 1.8; margin: 6px 0 0; }
+.detail-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-mut, #505b72); }
+.detail-btn {
+  padding: 8px 16px; background: var(--cyan, #00e5ff); color: var(--bg, #090c14);
+  border: none; border-radius: 8px; font-weight: 700; font-family: inherit; font-size: 12px; cursor: pointer;
+}
+.detail-btn:hover { opacity: 0.9; }

@@ -1,0 +1,139 @@
+<!-- src/app/components/agence-view/agence-view.component.html -->
+
+<!-- ── AGENCE LIST VIEW ── -->
+<div *ngIf="!selectedAgence" class="agence-view">
+
+
+
+  <!-- Bar chart (CSS-only) -->
+  <div class="chart-section">
+    <div class="chart-header">
+      <span class="chart-title">Instances par agence</span>
+      <div class="chart-legend">
+        <span class="legend-dot above"></span><span>+15% moy.</span>
+        <span class="legend-dot avg"></span><span>Dans la moyenne</span>
+        <span class="legend-dot below"></span><span>-15% moy.</span>
+      </div>
+    </div>
+
+    <div class="chart-meta">
+      Coût mensuel vs instances · ligne = tendance moyenne ({{ avgCpi() | number:'1.2-2' }} €/inst.)
+    </div>
+
+    <div class="scatter-wrap">
+      <canvas #scatterCanvas></canvas>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th (click)="toggleSort('agence')" class="sortable">
+            Agence <span class="sort-icon" [class.active]="sortCol === 'agence'">{{ sortIcon('agence') }}</span>
+          </th>
+          <th (click)="toggleSort('total_instances')" class="sortable align-right">
+            EC2 <span class="sort-icon" [class.active]="sortCol === 'total_instances'">{{ sortIcon('total_instances') }}</span>
+          </th>
+          <th (click)="toggleSort('totalOwners')" class="sortable align-right">
+            Demandeurs <span class="sort-icon" [class.active]="sortCol === 'totalOwners'">{{ sortIcon('totalOwners') }}</span>
+          </th>
+          <th (click)="toggleSort('total_cost')" class="sortable align-right">
+            Coût mensuel <span class="sort-icon" [class.active]="sortCol === 'total_cost'">{{ sortIcon('total_cost') }}</span>
+          </th>
+          <th class="align-right">Part</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let a of filteredAgences; let i = index"
+          class="table-row clickable"
+          (click)="selectAgence(a)"
+        >
+          <td class="cell-agence">
+            <span class="color-dot" [style.background]="colors[i % colors.length]"></span>
+            {{ a.agence }}
+          </td>
+          <td class="align-right mono bold">{{ a.total_instances }}</td>
+          <td class="align-right dim">{{ a.totalOwners }}</td>
+          <td class="align-right mono cyan bold">{{ fmtMoney(a.total_cost) }}</td>
+          <td class="align-right">
+            <div class="pct-bar-wrapper">
+              <div class="pct-bar-track">
+                <div class="pct-bar-fill" [style.width.%]="a.percentage" [style.background]="colors[i % colors.length]"></div>
+              </div>
+              <span class="pct-label">{{ a.percentage }}%</span>
+            </div>
+          </td>
+          <td>
+            <span class="badge" [style.background]="colors[i % colors.length] + '18'" [style.color]="colors[i % colors.length]">
+              {{ a.total_bus }} BUs
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── AGENCE DETAIL VIEW (drill-down) ── -->
+<div *ngIf="selectedAgence" class="agence-detail">
+  <button class="back-btn" (click)="backToList()">← Retour</button>
+
+  <div class="detail-header">
+    <div>
+      <h2 class="detail-title">{{ selectedAgence.agence }}</h2>
+      <p class="detail-sub">
+        {{ selectedAgence.total_instances }} instances · {{ selectedAgence.totalOwners }} demandeurs · {{ selectedAgence.total_bus }} BUs
+      </p>
+    </div>
+    <div class="detail-cost">{{ fmtMoney(selectedAgence.total_cost) }}</div>
+  </div>
+
+  <input
+    type="text"
+    class="search-input"
+    placeholder="Rechercher instance, demandeur…"
+    [(ngModel)]="instanceSearch"
+    (ngModelChange)="applyInstanceFilter()"
+  />
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th (click)="toggleInstanceSort('name')" class="sortable">Instance</th>
+          <th>Demandeur</th>
+          <th>BU</th>
+          <th>État</th>
+          <th (click)="toggleInstanceSort('vm_monthly_cost')" class="sortable align-right">Coût EC2</th>
+          <th (click)="toggleInstanceSort('volumes_cost')" class="sortable align-right">Coût EBS</th>
+          <th (click)="toggleInstanceSort('total_cost')" class="sortable align-right">Total</th>
+          <th class="align-right">Disks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let inst of selectedInstances" class="table-row">
+          <td>
+            <div class="cell-name">{{ inst.name }}</div>
+            <div class="cell-id">{{ inst.instance_id }}</div>
+          </td>
+          <td><span class="badge badge-amber">{{ inst.demandeur }}</span></td>
+          <td><span class="badge badge-purple">{{ inst.bu }}</span></td>
+          <td>
+            <span class="state-badge" [class.running]="inst.state === 'running'" [class.stopped]="inst.state === 'stopped'">
+              <span class="state-dot"></span>{{ inst.state }}
+            </span>
+          </td>
+          <td class="align-right mono">{{ fmtMoney(inst.vm_monthly_cost) }}</td>
+          <td class="align-right mono">{{ fmtMoney(inst.volumes_cost) }}</td>
+          <td class="align-right mono cyan bold">{{ fmtMoney(inst.total_cost) }}</td>
+          <td class="align-right">{{ inst.disk_count }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div *ngIf="selectedInstances.length === 0" class="empty-state">Aucune instance trouvée</div>
+  </div>
+</div>

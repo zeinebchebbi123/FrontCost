@@ -3,7 +3,7 @@
     padding: 24px;
     max-width: 1200px;
     margin: 0 auto;
-    background: transparent;
+
     min-height: auto;
 }
 
@@ -616,7 +616,7 @@
 }
 
                                    .cdk-overlay-container {
-                                     .mat-mdc-select-panel,
+                                     .mat-mdc-select,
                                      .mdc-menu-surface {
                                        background-color: #ffffff !important;
                                        --mdc-menu-container-color: #ffffff;

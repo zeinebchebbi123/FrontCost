@@ -1,0 +1,70 @@
+<!-- src/app/components/bu-view/bu-view.component.html -->
+
+<div class="bu-view">
+  <!-- Horizontal bar chart -->
+  <!-- chart-section -->
+  <div class="chart-section">
+    <div class="chart-header">
+      <span class="chart-title">Instances par Business Unit</span>
+      <div class="chart-legend">
+        <span class="legend-dot running"></span><span>Running</span>
+        <span class="legend-dot stopped"></span><span>Stopped</span>
+      </div>
+    </div>
+
+    <div class="bu-chart">
+      <div *ngFor="let b of buList" class="bu-row">
+
+        <!-- BU label + cost -->
+        <div class="bu-meta">
+          <span class="bu-name">{{ b.bu }}</span>
+          <span class="bu-cost">{{ b.total_cost | currency:'EUR':'symbol':'1.0-0' }}</span>
+        </div>
+
+        <!-- Stacked bar -->
+        <div class="bu-track">
+          <div
+            class="bu-segment seg-running"
+            [style.width.%]="(b.running_instances / b.total_instances) * b.percentage"
+            [title]="b.running_instances + ' running'"
+          ></div>
+          <div
+            class="bu-segment seg-stopped"
+            [style.width.%]="(b.stopped_instances / b.total_instances) * b.percentage"
+            [title]="b.stopped_instances + ' stopped'"
+          ></div>
+        </div>
+
+        <!-- Counts -->
+        <div class="bu-counts">
+          <span class="count-running">{{ b.running_instances }}</span>
+          <span class="count-sep">/</span>
+          <span class="count-total">{{ b.total_instances }}</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- BU Cards -->
+  <div class="bu-grid">
+    <div
+      *ngFor="let b of buList; let i = index"
+      class="bu-card"
+      [style.--accent]="colors[i]"
+    >
+      <div class="bu-card-header">
+        <div>
+          <div class="bu-name">{{ b.bu }}</div>
+          <div class="bu-sub">{{ b.total_agences }} agences · {{ b.totalOwners }} demandeurs</div>
+        </div>
+        <div class="bu-count" [style.color]="colors[i]">{{ b.total_instances }}</div>
+      </div>
+      <div class="bu-cost">{{ fmtMoney(b.total_cost) }}</div>
+      <div class="bu-bar-track">
+        <div class="bu-bar-fill" [style.width.%]="b.percentage" [style.background]="colors[i]"></div>
+      </div>
+      <div class="bu-pct">{{ b.percentage }}% du total</div>
+    </div>
+  </div>
+</div>

@@ -142,19 +142,19 @@
       </div>
 
       <!-- Loading Spinner with Animation -->
-<!--      @if (isLoading){-->
-<!--      <div  class="loading-overlay">-->
-<!--        <div class="spinner-container">-->
-<!--          <mat-spinner diameter="60" strokeWidth="4"></mat-spinner>-->
-<!--          <div class="loading-text">-->
-<!--            <p class="loading-title">Loading Infrastructure Data</p>-->
-<!--            <p class="loading-subtitle">Please wait...</p>-->
-<!--          </div>-->
-<!--        </div>-->
-<!--      </div>}-->
+      @if (isLoading){
+      <div  class="loading-overlay">
+        <div class="spinner-container">
+          <mat-spinner diameter="60" strokeWidth="4"></mat-spinner>
+          <div class="loading-text">
+            <p class="loading-title">Loading Infrastructure Data</p>
+            <p class="loading-subtitle">Please wait...</p>
+          </div>
+        </div>
+      </div>}
 
       <!-- Table -->
-      <div class="table-container">
+      <div class="table-container" [hidden]="isLoading">
         @if (!!dataSource){
         <table mat-table [dataSource]="dataSource" matSort class="modern-table">
           <!-- Name Column with Icon -->
@@ -230,7 +230,7 @@
           </ng-container>
 
           <!-- Total Disk Cost -->
-          <ng-container matColumnDef="total_disk_cost">
+          <ng-container matColumnDef="total_disks_cost">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>
               <div class="header-cell">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -242,7 +242,7 @@
               </div>
             </th>
             <td mat-cell *matCellDef="let element">
-              <span class="cost-value highlighted">${{ element.disk_cost | number:'1.2-2' }}</span>
+              <span class="cost-value highlighted">${{ element.disks_cost | number:'1.2-2' }}</span>
             </td>
           </ng-container>
 

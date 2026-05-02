@@ -1,0 +1,138 @@
+<!-- src/app/components/owner-view/owner-view.component.html -->
+
+<!-- ── OWNER LIST ── -->
+<div *ngIf="!selectedOwner" class="owner-view">
+  <p class="view-desc">Top demandeurs par nombre d'instances EC2  cliquez pour détails</p>
+
+  <input
+    type="text"
+    class="search-input"
+    placeholder="Filtrer par demandeur, agence ou BU…"
+    [(ngModel)]="search"
+    (ngModelChange)="applyFilter()"
+  />
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th (click)="toggleSort('demandeur')" class="sortable">
+            Demandeur <span class="sort-icon" [class.active]="sortCol === 'demandeur'">{{ sortIcon('demandeur') }}</span>
+          </th>
+          <th (click)="toggleSort('primaryAgence')" class="sortable">
+            Agence <span class="sort-icon" [class.active]="sortCol === 'primaryAgence'">{{ sortIcon('primaryAgence') }}</span>
+          </th>
+          <th (click)="toggleSort('primaryBU')" class="sortable">
+            BU <span class="sort-icon" [class.active]="sortCol === 'primaryBU'">{{ sortIcon('primaryBU') }}</span>
+          </th>
+          <th (click)="toggleSort('total_instances')" class="sortable align-right">
+            EC2 <span class="sort-icon" [class.active]="sortCol === 'total_instances'">{{ sortIcon('total_instances') }}</span>
+          </th>
+          <th (click)="toggleSort('total_agences')" class="sortable align-right">
+            Multi-agences <span class="sort-icon" [class.active]="sortCol === 'total_agences'">{{ sortIcon('total_agences') }}</span>
+          </th>
+          <th (click)="toggleSort('total_bus')" class="sortable align-right">
+            Multi-BU <span class="sort-icon" [class.active]="sortCol === 'total_bus'">{{ sortIcon('total_bus') }}</span>
+          </th>
+          <th (click)="toggleSort('total_cost')" class="sortable align-right">
+            Coût estimé <span class="sort-icon" [class.active]="sortCol === 'total_cost'">{{ sortIcon('total_cost') }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let o of filteredOwners; let i = index">
+          <!-- Main row -->
+          <tr
+            class="table-row clickable"
+            [class.expanded]="expandedOwner === o.demandeur"
+            (click)="toggleExpand(o.demandeur)"
+          >
+            <td class="cell-owner">
+              <span class="expand-icon">{{ expandedOwner === o.demandeur ? '▼' : '▶' }}</span>
+              {{ o.demandeur }}
+            </td>
+            <td><span class="badge badge-amber">{{ o.primaryAgence }}</span></td>
+            <td><span class="badge badge-purple">{{ o.primaryBU }}</span></td>
+            <td class="align-right mono bold">{{ o.total_instances }}</td>
+            <td class="align-right dim">{{ o.total_agences }}</td>
+            <td class="align-right dim">{{ o.total_bus }}</td>
+            <td class="align-right mono cyan bold">{{ fmtMoney(o.total_cost) }}</td>
+          </tr>
+
+          <!-- Expanded detail row -->
+          <tr *ngIf="expandedOwner === o.demandeur" class="detail-row">
+            <td colspan="7">
+              <div class="owner-detail-panel">
+                <div class="owner-summary">
+                  <div class="detail-label">Résumé</div>
+                  <p>
+                    <strong>{{ o.demandeur }}</strong> gère
+                    <strong class="cyan">{{ o.total_instances }}</strong> instances EC2
+                    sur <strong>{{ o.total_agences }}</strong> agence(s) et
+                    <strong>{{ o.total_bus }}</strong> BU(s).
+                    Coût mensuel: <strong class="cyan">{{ fmtMoney(o.total_cost) }}</strong>.
+                  </p>
+                </div>
+                <div class="owner-actions">
+                  <button class="detail-btn" (click)="selectOwner(o); $event.stopPropagation()">
+                    Voir les {{ o.total_instances }} instances →
+                  </button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── OWNER INSTANCE DETAIL ── -->
+<div *ngIf="selectedOwner" class="owner-detail">
+  <button class="back-btn" (click)="backToList()">← Retour</button>
+
+  <div class="detail-header">
+    <div>
+      <h2 class="detail-title">{{ selectedOwner.demandeur }}</h2>
+      <p class="detail-sub">
+        {{ selectedOwner.primaryAgence }} · {{ selectedOwner.primaryBU }} ·
+        {{ selectedOwner.total_instances }} instances
+      </p>
+    </div>
+    <div class="detail-cost">{{ fmtMoney(selectedOwner.total_cost) }}</div>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Instance</th>
+          <th>Agence</th>
+          <th>BU</th>
+          <th>État</th>
+          <th class="align-right">Coût EC2</th>
+          <th class="align-right">Coût EBS</th>
+          <th class="align-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let inst of selectedInstances" class="table-row">
+          <td>
+            <div class="cell-name">{{ inst.name }}</div>
+            <div class="cell-id">{{ inst.instance_id }}</div>
+          </td>
+          <td><span class="badge badge-amber">{{ inst.agence }}</span></td>
+          <td><span class="badge badge-purple">{{ inst.bu }}</span></td>
+          <td>
+            <span class="state-badge" [class.running]="inst.state === 'running'" [class.stopped]="inst.state === 'stopped'">
+              <span class="state-dot"></span>{{ inst.state }}
+            </span>
+          </td>
+          <td class="align-right mono">{{ fmtMoney(inst.vm_monthly_cost) }}</td>
+          <td class="align-right mono">{{ fmtMoney(inst.volumes_cost) }}</td>
+          <td class="align-right mono cyan bold">{{ fmtMoney(inst.total_cost) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -9,7 +9,10 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { MatDivider } from '@angular/material/list';
-import { MatCell, MatColumnDef, MatHeaderCell, MatHeaderRow, MatHeaderRowDef, MatRow, MatRowDef, MatTable } from '@angular/material/table';
+import {
+  MatCell, MatColumnDef, MatHeaderCell, MatHeaderRow,
+  MatHeaderRowDef, MatRow, MatRowDef, MatTable
+} from '@angular/material/table';
 
 
 @Component({
@@ -43,18 +46,19 @@ import { MatCell, MatColumnDef, MatHeaderCell, MatHeaderRow, MatHeaderRowDef, Ma
   standalone: true
 })
 export class AiOptimize implements OnInit {
-  private route = inject(ActivatedRoute);
+  private route  = inject(ActivatedRoute);
   private router = inject(Router);
-  private http = inject(HttpClient);
-  constructor(private vmService: VmCostService) {}
-  accountId = signal<number>(0);
-  data = signal<any | null>(null);
-  loading = signal(true);
-  error = signal<string | null>(null);
+  private http   = inject(HttpClient);
 
-  // Table columns
-  mlEc2Columns = ['name', 'state', 'age_days', 'monthly_cost', 'action', 'confidence', 'monthly_saving'];
-  mlEbsColumns = ['name', 'volume_type', 'size_gb', 'age_days', 'monthly_cost', 'action', 'confidence', 'monthly_saving'];
+  constructor(private vmService: VmCostService) {}
+
+  accountId = signal<number>(0);
+  data      = signal<any | null>(null);
+  loading   = signal(true);
+  error     = signal<string | null>(null);
+
+  mlTableColumns = ['resource_type', 'name', 'action', 'monthly_cost', 'confidence', 'monthly_saving', 'rationale'];
+  readonly today = new Date();
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('accountId'));
@@ -78,11 +82,27 @@ export class AiOptimize implements OnInit {
       }
     });
   }
+
   get allWarnings(): string[] {
     const d = this.data();
     if (!d) return [];
-    return [...(d.billing.warnings ?? []), ...(d.ai_report.pipeline_warnings ?? [])];
+    return [
+      ...(d.billing?.warnings          ?? []),
+      ...(d.ai_report?.pipeline_warnings ?? []),
+      ...(d.warnings                    ?? []),
+    ];
   }
+
+  // ── Model comparison helper ───────────────────────────────────────────────
+  hasModelComparison(d: any): boolean {
+    return (
+      d?.model_comparison &&
+      d.model_comparison?.models?.length >= 2 &&
+      d.months_available >= 2
+    );
+  }
+
+  // ── Navigation ───────────────────────────────────────────────────────────
   goBack(): void {
     this.router.navigate(['/Souscription_information/', this.accountId()]);
   }
@@ -91,7 +111,7 @@ export class AiOptimize implements OnInit {
     this.loadData(this.accountId());
   }
 
-  // ── Helpers ──────────────────────────────────────────────────────────────────
+  // ── Display helpers ───────────────────────────────────────────────────────
 
   scoreColor(score: number): string {
     if (score >= 80) return 'score-excellent';
@@ -102,61 +122,73 @@ export class AiOptimize implements OnInit {
 
   priorityClass(priority: string): string {
     const map: Record<string, string> = {
-      critique: 'priority-critical',
+      critique:    'priority-critical',
       strategique: 'priority-strategic',
-      haute: 'priority-high',
-      moyenne: 'priority-medium',
-      critical: 'priority-critical',
-      high: 'priority-high',
-      medium: 'priority-medium',
-      low: 'priority-low'
+      haute:       'priority-high',
+      moyenne:     'priority-medium',
+      critical:    'priority-critical',
+      high:        'priority-high',
+      medium:      'priority-medium',
+      low:         'priority-low',
     };
     return map[priority] ?? 'priority-low';
   }
 
   riskClass(risk: string): string {
     const map: Record<string, string> = {
-      none: 'risk-none',
-      low: 'risk-low',
+      none:   'risk-none',
+      faible: 'risk-low',
+      low:    'risk-low',
+      moyen:  'risk-medium',
       medium: 'risk-medium',
-      high: 'risk-high'
+      high:   'risk-high',
     };
     return map[risk] ?? 'risk-low';
   }
 
   confidenceBar(conf: number): number {
-    return Math.round(conf * 100);
+    return Math.round((conf ?? 0) * 100);
   }
 
   momIcon(pct: number): string {
+    if (!pct) return 'trending_flat';
     return pct > 0 ? 'trending_up' : pct < 0 ? 'trending_down' : 'trending_flat';
   }
 
   momClass(pct: number): string {
+    if (!pct) return 'trend-flat';
     return pct > 5 ? 'trend-up' : pct < -5 ? 'trend-down' : 'trend-flat';
   }
 
   actionIcon(action: string): string {
     const map: Record<string, string> = {
-      Terminate: 'delete_forever',
-      Downsize: 'compress',
-      'Buy Reserved Instance': 'bookmark_added',
-      Delete: 'delete',
-      'Migrate to gp3': 'upgrade',
-      'Reduce IOPS': 'speed',
-      Keep: 'check_circle'
+      'Résilier':             'delete_forever',
+      'Terminate':            'delete_forever',
+      'Réduire la taille':    'compress',
+      'Downsize':             'compress',
+      'Buy Reserved Instance':'bookmark_added',
+      'Supprimer':            'delete',
+      'Delete':               'delete',
+      'Migrer vers gp3':      'upgrade',
+      'Migrate to gp3':       'upgrade',
+      'Reduce IOPS':          'speed',
+      'Keep':                 'check_circle',
     };
     return map[action] ?? 'help_outline';
   }
 
   actionClass(action: string): string {
     const map: Record<string, string> = {
-      Terminate: 'action-terminate',
-      'Buy Reserved Instance': 'action-ri',
-      Downsize: 'action-downsize',
-      Delete: 'action-delete',
-      'Migrate to gp3': 'action-migrate',
-      'Reduce IOPS': 'action-iops'
+      'Résilier':             'action-terminate',
+      'Terminate':            'action-terminate',
+      'Buy Reserved Instance':'action-ri',
+      'Réduire la taille':    'action-downsize',
+      'Downsize':             'action-downsize',
+      'Supprimer':            'action-delete',
+      'Delete':               'action-delete',
+      'Migrer vers gp3':      'action-migrate',
+      'Migrate to gp3':       'action-migrate',
+      'Reduce IOPS':          'action-iops',
     };
     return map[action] ?? '';
   }
@@ -165,14 +197,14 @@ export class AiOptimize implements OnInit {
   get topMlRecs(): any[] {
     const d = this.data();
     if (!d) return [];
-    return [...d.ml_optimizer.ec2_recommendations, ...d.ml_optimizer.ebs_recommendations]
+    return [
+      ...(d.ml_optimizer?.ec2_recommendations ?? []),
+      ...(d.ml_optimizer?.ebs_recommendations ?? []),
+    ]
       .filter((r) => r.monthly_saving > 0)
       .sort((a, b) => b.monthly_saving - a.monthly_saving)
       .slice(0, 20);
   }
 
-  mlTableColumns = ['resource_type', 'name', 'action', 'monthly_cost', 'confidence', 'monthly_saving', 'rationale'];
-  readonly today = new Date();
   protected exportReport() {}
 }
-

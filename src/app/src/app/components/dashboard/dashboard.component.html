@@ -1,0 +1,89 @@
+<!-- src/app/components/dashboard/dashboard.component.html -->
+
+<div class="dashboard">
+  <!-- ── HEADER ── -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="header-title">
+           Tableau de bord des coûts cloud
+        </h1>
+        <p class="header-sub">
+          {{ kpis?.total_instances | number }} instances · {{ kpis?.totalOwners }} demandeurs · {{ kpis?.total_agences }} agences · {{ kpis?.total_bus }} BUs
+        </p>
+      </div>
+
+      <nav class="view-switcher">
+        <button
+          *ngFor="let v of [
+            { key: 'agence', label: 'Par Agence', icon: '' },
+            { key: 'owner', label: 'Par Demandeur', icon: '' },
+             { key: 'bu', label: 'Par BU', icon: '' }
+          ]"
+          class="view-btn"
+          [class.active]="activeView === v.key"
+          (click)="setView(v.key)"
+        >
+          <span class="view-icon">{{ v.icon }}</span> {{ v.label }}
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <!-- ── LOADING STATE ── -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Chargement des données CloudHealth…</p>
+    </div>
+
+    <!-- ── ERROR STATE ── -->
+    <div *ngIf="error && !loading" class="error-state">
+      <p class="error-icon">⚠</p>
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="loadData()">Réessayer</button>
+    </div>
+
+    <!-- ── GLOBAL KPIs ── -->
+    <div *ngIf="!loading" class="kpi-row">
+      <div class="kpi-card ">
+        <span class="kpi-label">Coût mensuel</span>
+        <span class="kpi-value">{{ fmtMoney(kpis.totalCost) }}</span>
+        <span class="kpi-sub">CloudHealth price_per_month</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Instances EC2</span>
+        <span class="kpi-value">{{ kpis?.total_instances | number }}</span>
+        <span class="kpi-sub">{{ kpis.stoppedInstances }} stopped</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Demandeurs</span>
+        <span class="kpi-value">{{ kpis?.totalOwners }}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Agences</span>
+        <span class="kpi-value">{{ kpis?.total_agences }}</span>
+        <span class="kpi-sub">FR · TN · MA · IN</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Business Units</span>
+        <span class="kpi-value">{{ kpis.total_bus }}</span>
+      </div>
+    </div>
+
+    <!-- ── VIEWS ── -->
+    <app-agence-view
+      *ngIf="!loading && activeView === 'agence'"
+    ></app-agence-view>
+
+
+    <app-owner-view
+      *ngIf="!loading && activeView === 'owner'"
+    ></app-owner-view>
+
+    <app-bu-view
+      *ngIf="!loading && activeView === 'bu'"
+    ></app-bu-view>
+
+  </main>
+</div>

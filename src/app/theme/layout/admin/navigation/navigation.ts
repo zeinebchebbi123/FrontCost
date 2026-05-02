@@ -35,13 +35,13 @@ export interface NavigationItem {
 export const NavigationItems: NavigationItem[] = [
   {
     id: 'dashboard',
-    title: 'Dashboard',
+    title: 'Tableau de bord',
     type: 'group',
     icon: 'icon-navigation',
     children: [
       {
         id: 'default',
-        title: 'Dashboard',
+        title: 'Tableau de bord',
         type: 'item',
         classes: 'nav-item',
         url: '/default',
@@ -52,7 +52,7 @@ export const NavigationItems: NavigationItem[] = [
   },
   {
     id: 'virtual_machine_cost',
-    title: 'Virtual Machine Cost',
+    title: 'Coût des machines virtuelles',
     type: 'item',
     classes: 'nav-item',
     url: '/Virtual_machine_cost',

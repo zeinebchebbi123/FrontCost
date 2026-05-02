@@ -15,7 +15,7 @@ const routes: Routes = [
       },
       {
         path: 'default',
-        loadComponent: () => import('./demo/dashboard/default/default.component').then((c) => c.DefaultComponent)
+        loadComponent: () => import('./src/app/components/dashboard/dashboard.component').then((c) => c.DashboardComponent)
       },
       // Fallback for links pointing to `/typography` in the free template
       // (this template does not ship with a Typography page).

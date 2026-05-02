@@ -152,6 +152,8 @@ export class CostIntelligence implements OnInit, OnDestroy {
       next: (responseData: CostIntelligenceData) => {
         this.data    = responseData;
         this.loading = false;
+        console.log(this.data,"aa")
+
         this.cdr.detectChanges();
         setTimeout(() => {
           this._buildAllCharts();
@@ -189,7 +191,6 @@ export class CostIntelligence implements OnInit, OnDestroy {
   get totalMonthlySavings() { return this.data?.monthly_saving_potential ?? 0; }
   get annualSavings()       { return this.data?.annual_saving_potential ?? 0; }
   get rawJson()             { return JSON.stringify(this.data, null, 2); }
-
   // ── Helpers ────────────────────────────────────────────────────────────────
 
   priorityColor(p: string) { return P_COLOR[p] ?? '#60a5fa'; }
@@ -243,6 +244,7 @@ export class CostIntelligence implements OnInit, OnDestroy {
         const done = cur >= target;
         const next = done ? Math.round(target) : Math.round(cur);
         this.ngZone.run(() => setter(next));
+        this.cdr.markForCheck();
         if (done) clearInterval(t);
       }, ms / 55);
       this._timers.push(t);
@@ -296,7 +298,6 @@ export class CostIntelligence implements OnInit, OnDestroy {
     this._buildCIChart();   // FIX: built independently, not a shallow copy
   }
 
-  // ── FIX: Bridge logic — only add bridge when historical data exists ─────────
   private _buildTimeline(): void {
     const hist = this.data!.historical_monthly ?? [];
     const fc   = this.data!.forecast ?? [];
@@ -373,13 +374,11 @@ export class CostIntelligence implements OnInit, OnDestroy {
     };
   }
 
-  // ── FIX: MoM chart — now uses historical_monthly from API ─────────────────
   private _buildMoM(): void {
     const hist = (this.data!.historical_monthly ?? [])
       .filter((m) => m.mom_pct_change != null && m.mom_pct_change !== 0);
 
     if (hist.length === 0) {
-      // No data — show empty state gracefully
       this.momChartData = { labels: ['Pas de données'], datasets: [{ data: [0], backgroundColor: ['#1e3a4a'] }] };
       this.momChartOptions = { ...this._base };
       return;
@@ -486,7 +485,6 @@ export class CostIntelligence implements OnInit, OnDestroy {
     };
   }
 
-  // ── FIX: CI chart built independently — shows forecast only with confidence band ──
   private _buildCIChart(): void {
     const hist = this.data!.historical_monthly ?? [];
     const fc   = this.data!.forecast ?? [];

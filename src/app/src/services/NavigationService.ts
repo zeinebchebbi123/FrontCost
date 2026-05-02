@@ -38,7 +38,7 @@ export class NavigationService {
       },
       {
         id: 'virtual_machine_cost',
-        title: 'Virtual Machine Cost',
+        title: 'Coût des machines virtuelles',
         type: 'item',
         classes: 'nav-item',
         url: '/Virtual_machine_cost',
