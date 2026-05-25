@@ -168,6 +168,14 @@ export class VmCostService {
       .pipe(tap((res) => this.optimizCache.set(accountId, res)));
   }
 
+  // ── checkAnomalie ───────────────────────────────────────────────────────
+
+  checkAnomaly(accountId: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/accounts/${accountId}/anomaly-check`).pipe();
+  }
+  getMonthlyNarrative(accountId: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/accounts/${accountId}/monthly-narrative`).pipe();
+  }
   // ── getPreviousCost ───────────────────────────────────────────────────────
 
   getPreviousCost(accountId: number, forceRefresh = false): Observable<any> {
@@ -200,5 +208,48 @@ export class VmCostService {
       this.accountsCache = null;
       this.dashboardCache = null;
     }
+  }
+  // ── AUTH: LOGIN ───────────────────────────────────────────
+
+  login(username: string, password: string): Observable<any> {
+    return this.http
+      .post<any>(`${this.baseUrl.replace('/api', '')}/login`, {
+        username,
+        password
+      })
+      .pipe(
+        tap((res) => {
+          localStorage.setItem('token', res.access_token);
+
+          // ✅ decode JWT to get role
+          const payload = JSON.parse(atob(res.access_token.split('.')[1]));
+          localStorage.setItem('role', payload.role);
+          localStorage.setItem('username', payload.sub);
+        })
+      );
+  }
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('username');
+
+    this.clearCache();
+  }
+  // ── AUTH HELPERS ───────────────────────────────────────────
+
+  isLoggedIn(): boolean {
+    return !!localStorage.getItem('token');
+  }
+
+  isAdmin(): boolean {
+    return localStorage.getItem('role') === 'admin';
+  }
+
+  getRole(): string | null {
+    return localStorage.getItem('role');
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('token');
   }
 }

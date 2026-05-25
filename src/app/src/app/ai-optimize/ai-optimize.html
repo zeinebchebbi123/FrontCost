@@ -207,12 +207,12 @@
       }
     </div>
 
-    <!-- ── Section 4 : Scoring ML ────────────────────────────────────────── -->
-    <div class="report-section-header">
-      <span class="section-number">04</span>
-      <span class="section-title">Scoring ML par Ressource</span>
-      <span class="section-caption">Random Forest · {{ d.ml_optimizer.ec2_flagged }} EC2 + {{ d.ml_optimizer.ebs_flagged }} EBS · top 20</span>
-    </div>
+<!--    &lt;!&ndash; ── Section 4 : Scoring ML ────────────────────────────────────────── &ndash;&gt;-->
+<!--    <div class="report-section-header">-->
+<!--      <span class="section-number">04</span>-->
+<!--      <span class="section-title">Scoring ML par Ressource</span>-->
+<!--      <span class="section-caption">Random Forest · {{ d.ml_optimizer.ec2_flagged }} EC2 + {{ d.ml_optimizer.ebs_flagged }} EBS · top 20</span>-->
+<!--    </div>-->
     <div class="ml-table-card">
       <div class="table-scroll">
         <table mat-table [dataSource]="topMlRecs" class="ml-table">
@@ -268,7 +268,7 @@
 
     <!-- ── Section 5 : Prévisions ────────────────────────────────────────── -->
     <div class="report-section-header">
-      <span class="section-number">05</span>
+      <span class="section-number">04</span>
       <span class="section-title">Prévisions  {{ d.billing.forecast_model }}</span>
       <span class="section-caption">3 prochains mois</span>
     </div>
